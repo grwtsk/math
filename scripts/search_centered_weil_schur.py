@@ -56,6 +56,44 @@ def prime_translations(width):
     return terms, norm.upper()
 
 
+def prime_profile_endpoints(terms, width):
+    """One-sided profile coefficients and odds exp(x-width/2) at every panel end."""
+    # P h has the same two exponential terms, with constant coefficients on
+    # each panel. Their ratio to h is monotone between adjacent endpoints.
+    left = arb(0)
+    right = arb(0)
+    events = []
+    for q, shift, weight in terms:
+        log_p = weight * arb(q).sqrt()
+        divided = log_p / q
+        left += divided
+        right += log_p
+        events.append((shift, log_p, divided))
+        events.append((width-shift, -divided, -log_p))
+    events.sort(key=lambda event: event[0].lower().fmpq())
+
+    last = arb(0)
+    yield left, right, (-width/2).exp()
+    for location, delta_left, delta_right in events:
+        if not last < location:
+            raise Unresolved("weighted prime breakpoints need higher precision")
+        odds = (location-width/2).exp()
+        yield left, right, odds
+        left += delta_left
+        right += delta_right
+        yield left, right, odds
+        last = location
+    if not last < width:
+        raise Unresolved("weighted prime endpoint needs higher precision")
+    yield left, right, (width/2).exp()
+
+
+def weighted_prime_bound(terms, width):
+    """Schur bound with h(x)=exp(-x/2)+exp((x-width)/2) on [0,width]."""
+    return max(((left + right*odds)/(1+odds)).upper()
+               for left, right, odds in prime_profile_endpoints(terms, width))
+
+
 def hat_values(shift, weight, midpoint, left, right, cells):
     """One-sided limits of a zero-extended hat pair on this open panel."""
     where = midpoint + shift
@@ -116,12 +154,16 @@ def prime_blocks(terms, width, cells, need_square):
     return first, second
 
 
-def corrected_gate(index, filters, cells, margin, mode):
+def corrected_gate(index, filters, cells, margin, mode, prime_bound="path"):
     """Return an interval enclosure of the complete mass-coordinate Schur minorant."""
     radius = Fraction(index, 4)
     A = ball(radius)
     h = 2*A/cells
     terms, p = prime_translations(2*A)
+    if prime_bound == "best":
+        p = min(p, weighted_prime_bound(terms, 2*A))
+    elif prime_bound != "path":
+        raise ValueError("unknown prime norm bound")
     eta = (2 * h**2 / arb.pi()**2 *
            (filters*(2*filters-1) + (2*A + 2*A.sinh())/4)).upper()
     mu = ball(margin)
@@ -188,9 +230,9 @@ def comparison_tuples(index):
         yield 1, cells, floor, 64 * 2**level
 
 
-def certify(index, filters, cells, margin, bits, mode, include_matrix=False):
+def certify(index, filters, cells, margin, bits, mode, include_matrix=False, prime_bound="path"):
     ctx.prec = bits
-    corrected, primes, eta, p, d = corrected_gate(index, filters, cells, margin, mode)
+    corrected, primes, eta, p, d = corrected_gate(index, filters, cells, margin, mode, prime_bound)
     triangle = dyadic_triangle(corrected, bits)
     replay = positive_integer_ldl(triangle, bits)
     result = {
@@ -202,6 +244,8 @@ def certify(index, filters, cells, margin, bits, mode, include_matrix=False):
         "complement_floor_lower": str(d.fmpq()), "positive_pivots": len(replay),
         "minimum_pivot_lower": str(min(pair[0] for pair in replay)),
     }
+    if prime_bound != "path":
+        result["prime_bound"] = prime_bound
     if include_matrix:
         result["lower_triangle_dyadic_numerators"] = triangle
     return result
@@ -239,6 +283,8 @@ def main():
                         help="certify the explicit radius-dependent negative floor with the scalar gate")
     parser.add_argument("--correction", choices=("gram", "scalar", "mixed"),
                         help="residual correction (default: gram, or scalar with --comparison)")
+    parser.add_argument("--prime-bound", choices=("path", "best"), default="path",
+                        help="use individual path bounds, or their minimum with the weighted Schur bound")
     parser.add_argument("--max-attempts", type=int,
                         help="stop search after this many tuples (default: continue to acceptance)")
     parser.add_argument("--certificate", type=Path, help="write full dyadic matrix and replay parameters to a new JSON file")
@@ -264,7 +310,8 @@ def main():
         sequence = initial_then_fair(args.floor)
     for attempt, (m, n, mu, bits) in enumerate(sequence, 1):
         try:
-            result = certify(args.index, m, n, mu, bits, mode, args.certificate is not None)
+            result = certify(args.index, m, n, mu, bits, mode, args.certificate is not None,
+                             prime_bound=args.prime_bound)
         except ArithmeticError as error:
             if args.candidate or attempt == args.max_attempts:
                 parser.exit(1, f"No certificate after {attempt} attempt(s): {error}\n")

@@ -1,0 +1,9 @@
+# A box multiplier comparison with a signed perturbation
+
+Local attribution is grwtsk contributors. The declaration `GRWTSK.NumberTheory.WeilCenteredArithmetic.QuantitativeTruncation.signed_box_comparison` is in [the canonical Lean source](../WeilCenteredQuantitativeTruncation.lean). Git blob `7fba12c2de8ff4dde0b150e83d08215739adb7e1`, SHA-256 `0af992a49ef7ac4b575f153f7b443e769b41acc14bba66d5b45745cc71daf1a6`.
+
+The source comparison is R.A. Jacob Martone, *Exhausting support windows by certified Schur bounds*, 5 December 2026, Theorem 5.1 and equation (5.2), pp. 7–8, and the residual gate (6.3)–(6.6), pp. 9–10. Supplied edition SHA-256 `81e4457a433c64943a13448434ef4fb3723b785a81fa67710c68c30f901240c0`. [Arithmetic source comparison and gate](../WeilCenteredSchurExhaustion.md) · [Quantitative analytical argument](../WeilCenteredQuantitativeTruncation.md)
+
+Local quantitative extension. Suppose M≥1, L≤M, B≥0, r>0, T≥2L, the signed scalar s is at least −B and the first L reciprocal rates sum to at least B. Write b for the retained multiplier, b∞ for the full sum, and z=sinc²(rt). Outside |t|<T one has s+b≥0. Inside the band, (1−z)(s+b) is bounded below by −B(rT)²/3. The tail estimate and z · (rt)²≤1 give z(b∞−b)≤1/(r²M²). Combining gives z(s+b∞)≤s+b+B(rT)²/3+1/(r²M²). This pointwise inequality is used with a common window cutoff before and after physical convolution. Plancherel, support control, and finite matrix approximation are separate analytical steps. The missing subexponential arithmetic bound is outside the statement.
+
+Lean v4.34.1 with Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`. The target built, and the module passed fresh kernel replay against its existing imports. The declaration’s transitive axiom query reported `propext`, `Classical.choice` and `Quot.sound`. Fresh replay of the dependency closure and independent human review are `NOT_RUN`. [Verification issue](https://github.com/grwtsk/math/issues/1864)

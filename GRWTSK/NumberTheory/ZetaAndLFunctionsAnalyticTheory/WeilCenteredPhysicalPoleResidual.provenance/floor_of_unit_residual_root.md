@@ -1,0 +1,11 @@
+# Closed-form deficit from the two-dimensional comparison
+
+Declaration `GRWTSK.NumberTheory.WeilCenteredArithmetic.PhysicalPoleResidual.floor_of_unit_residual_root`. [Canonical Lean source](../WeilCenteredPhysicalPoleResidual.lean)
+
+Local closed-form consequence of the determinant comparison for the signed physical perturbation. Its source and consumer are the odd eigenmode calculation and finite residual certificate in *Cancellation of the negative pole on a physical Weil window*, proof of (1) following (3). For the initial window operators see R.A. Jacob Martone, *Exhausting support windows by certified Schur bounds*, 5 December 2026, (3.5)–(3.8), supplied PDF SHA-256 `81e4457a433c64943a13448434ef4fb3723b785a81fa67710c68c30f901240c0`. [Physical argument](../WeilCenteredPhysicalPrimeBound.md) · [Determinant comparison](floor_of_unit_residual_det.md)
+
+Let \(p,r\) be the complementary loss and the measured norm bound on the distinguished unit vector. Set \(s=\sqrt{(p-r)^2+4r^2}\) and \(D=(p+r+s)/2\). Since \(s\ge|p-r|\), one has \(D\ge p,r\). Squaring the defining root gives \((D-p)(D-r)=r^2\). The determinant comparison therefore yields \(\Re\langle x,Lx\rangle\ge-D\|x\|^2\) for every vector. This expression is continuous when \(p=r\) and includes \(r=0\), for which \(D=\max(p,0)\).
+
+The matrix with diagonal entries \(r,p\) and off-diagonal entries \(r\) has largest eigenvalue \(D\). For \(r>0\), \((r,D-r)\) is a nonzero eigenvector with nonnegative coordinates. For \(r=0\) a coordinate direction attains the maximum. Thus the constant is exact for the scalar comparison. The physical perturbation can have a higher floor. Its use with measured finite data demands separately checked upper bounds on the norm of the odd residual and on the complementary loss.
+
+Lean source blob `74693791b11b6c89b60bfb6a4dbd0ad0c8646a41`, SHA-256 `f781172ffe6e097d4437a526e6cbafdf25e64373c7606fb95e8d3e210ddc462d`. Lean v4.34.1, Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`. Target build and fresh module kernel replay against the existing imports passed. The declaration’s transitive axiom audit returned `propext`, `Classical.choice` and `Quot.sound`. Fresh replay of the entire dependency closure and independent analytical review are `NOT_RUN`.
