@@ -4,15 +4,22 @@ grwtsk contributors.
 
 P(v) is the integral of the positive part of the normalized principal
 prime ramp R over [v, 3v/2]. The test below proves the numerical inequalities
-in the finite-height estimate, including 2P(v)/v < 0.01 for 16 <= v <= 30.
+in the finite-height estimate. The zero-count bound proves 2P(v)/v < 0.01
+for 16 <= v <= 30. Zero densities and a Gaussian mean square extend the
+bound to 2P(v)/v < 0.009982862 throughout [12.5, 58.125].
 
 The dyadic cells come from R.A. Jacob Martone, Certified Riemann Zero Counts
 Through Height 100, 4 December 2026, §4, pp. 3–4, certified_zeta_zero_report.pdf
 SHA-256 3a11f30b63851f94411c04e0c8812ef0e4c0845175a72ec88dd0881a01a5bd18.
 We check the cells by ordinal with FLINT and use their full widths in the bound.
-The two large-height inputs used as published are Platt–Trudgian, Theorem 1
+The large-height inputs used as published are Platt–Trudgian, Theorem 1
 (https://arxiv.org/pdf/2004.09765#page=2), and Bellotti–Wong, v2, Theorem 1.1
-(https://arxiv.org/pdf/2412.15470v2#page=2).
+(https://arxiv.org/pdf/2412.15470v2#page=2). The density refinement uses
+Kadiri–Lumley–Ng, Explicit zero density for the Riemann zeta function, Lemma
+4.14 (4.71) and Table 1 (https://arxiv.org/pdf/2101.12263v1#page=23), PDF
+SHA-256 fb11226af17a06d9246120d827abe98bec817ecec23554573d6b84110b4c3303.
+Its critical-line input is restored by Hiary–Patel–Yang, Theorem 1.1
+(https://arxiv.org/pdf/2207.02366v1#page=2) and the compact check below.
 
 Run: uv run --no-project --with python-flint==0.9.0 scripts/verify_weil_ramp_positive_mass.py
 """
@@ -51,6 +58,19 @@ CENTERS = (
     497788792929059640663554853209260603,
     513160899264372527847062822187341689,
 )
+
+# Table 1, k=1 rows from sigma=0.80 through 0.99. Entries are exact
+# decimal transcriptions of 100*sigma, 1000*A, 1000*B as integers.
+KLN_ROWS = (
+    (80, 6918, 3997), (85, 8975, 3588), (86, 9441, 3514),
+    (87, 9926, 3430), (88, 10431, 3346), (89, 10955, 3262),
+    (90, 11499, 3186), (91, 12063, 3102), (92, 12646, 3017),
+    (93, 13250, 2941), (94, 13872, 2856), (95, 14513, 2772),
+    (96, 15173, 2694), (97, 15850, 2609), (98, 16544, 2532),
+    (99, 17253, 2446),
+)
+
+HEIGHT = 3 * 10**12
 
 
 def require(condition, message):
@@ -96,13 +116,95 @@ def head_coefficients(heights):
 
 
 def tail_mass():
-    h = arb(3 * 10**12)
+    h = arb(HEIGHT)
     a, b = arb("0.10076"), arb("0.24460")
     error = a * h.log() + b * h.log().log() + arb("8.08344")
     # E(H exp(w)) <= E(H) + c w. Integrate 2 t^(-2) dN(t) on (H,infinity),
     # retaining the lower-end subtraction -2 N(H)/H^2.
     c = a + b / h.log()
     return ((h / (2 * arb.pi())).log() + 1) / (arb.pi() * h) + (4 * error + c) / h**2
+
+
+def kln_tail_mass(sigma, a, b):
+    """Two-sided coefficient mass with |gamma|>H and |beta-1/2|>sigma-1/2."""
+    # KLN count only beta>sigma, gamma>0. Reflection and conjugation
+    # supply a factor four. Summation by parts costs a further factor two.
+    # N(sigma,H)=0 by Platt–Trudgian. KLN's original H0 is smaller than H.
+    h = arb(HEIGHT)
+    log_h = h.log()
+    p, q = 8 * (1 - sigma) / 3, 5 - 2 * sigma
+    # At T=H exp(w), log(T)^q <= log(H)^q exp(q*w/log(H)).
+    decay = 2 - p - q / log_h
+    require(decay > 0, "convergence of the KLN tail integral")
+    return 8 / h**2 * (a * h**p * log_h**q / decay + b * log_h**2 / (2 - 2 / log_h))
+
+
+def verify_kln_low_height_input():
+    # KLN Lemma 3.2 uses max_{|t|<=T}|zeta(1/2+it)| <= 2.851 + .63*T^(1/6)*log(T).
+    # Hiary–Patel–Yang give .618*T^(1/6)*log(T) for T>=3. At low height,
+    # verify the missing rounding slack since min_{T>0} T^(1/6)*log(T)=-6/e.
+    cap = arb("1.4604")
+    require(cap < arb("2.851") - 6 * arb(".63") / arb(1).exp(), "KLN low-height slack")
+    cells = [(0, 0)]
+    while cells:
+        k, depth = cells.pop()
+        t = arb(3 * (2 * k + 1), 3) / 2**(depth + 1)
+        if abs(acb(arb(1) / 2, t).zeta()) < cap:
+            continue
+        require(depth < 24, "KLN zeta enclosure on [0,3]")
+        cells.extend([(2 * k, depth + 1), (2 * k + 1, depth + 1)])
+
+
+def density_refined_bounds(mass, slope, intercept):
+    thresholds = [arb(row[0]) / 100 for row in KLN_ROWS]
+    tails = [mass]
+    for sigma, (_, a, b) in zip(thresholds, KLN_ROWS):
+        # Widen the published A,B by one unit in their final printed place.
+        tails.append(kln_tail_mass(sigma, arb(a + 1) / 1000, arb(b + 1) / 1000))
+    tails.append(arb(0))
+    # For increasing F the layer sum W_all F(theta_1) + sum W_i [F(theta_{i+1})-F(theta_i)]
+    # equals the nonnegative combination below. Differences of upper bounds
+    # are coefficients in this identity, not separate band-mass bounds.
+    weights = [a - b for a, b in zip(tails, tails[1:])]
+    require(all(w > 0 for w in weights), "decreasing cumulative mass bounds")
+    pi = arb.pi()
+    h = arb(HEIGHT)
+    offsets = [s - arb(1) / 2 for s in thresholds + [arb(1)]]
+    v_min, v_max = arb(25) / 2, arb(465) / 8
+    # Against the unit Gaussian, the Gram row is <=12 log(|gamma|+6).
+    # Bellotti–Wong bounds a unit bin containing high ordinates by twice
+    # log(upper endpoint+2). Grouping by integer distance and both sides gives
+    # the row using sum exp(-k^2/4)<=1+sqrt(pi) and sum k exp(-k^2/4)<=2+sqrt(pi).
+    log_h = h.log()
+    bin_factor = 1 / pi + 2 * (arb(".10076") + (arb(".24460") * log_h.log()
+                              + arb("8.08344")) / log_h)
+    require(log_h > arb(1).exp() and bin_factor < 2, "unit-bin zero count")
+    row_factor = 4 * (1 + pi.sqrt() + (2 + pi.sqrt()) / ((h + 6) * (h + 6).log()))
+    require(row_factor < 12, "Gaussian Gram row bound")
+    gaussian = 12 * pi.sqrt() * (arb(1) / 2).exp() * (h + 6).log() / h**2
+    # Cover [v,3v/2] by unit cells from the right, extending the last partial
+    # cell leftward. Each center x >= v-1/2. After reflection, bound
+    # cosh(2*theta*x) <= reflection * exp(2*theta*x) at the positive band edges.
+    reflection = (1 + (-4 * offsets[0] * (v_min - arb(1) / 2)).exp()) / 2
+    rate = arb("0.47")
+    require(0 < rate < 2 * offsets[0], "summability of the weighted unit-cell bounds")
+    # Cauchy–Schwarz with cell weights exp(-rate*(j+1/2)), j>=0. Each
+    # geometric series contributes 1/(2*sinh(rate/2)) at its own rate.
+    gaussian *= reflection / (2 * (rate / 2).sinh())
+    bounds = []
+    for v in (v_min, v_max):
+        head = 2 * slope + 2 * intercept / v
+        elementary = 4 * (2 * pi).log() * (-v / 2).exp() / v
+        square = sum(w * (3 * d * v).exp() / (2 * (d - rate / 2).sinh())
+                     for w, d in zip(weights, offsets))
+        # For the real high-zero sum F, 2F_+ = F + |F|. Integration of F
+        # itself costs <= 2 exp(3*d*v/2)/H per unit of reflected mass.
+        signed = sum(2 * w * (3 * d * v / 2).exp() for w, d in zip(weights, offsets)) / h
+        bounds.append(head + elementary + ((gaussian * square).sqrt() + signed) / v)
+    # sqrt(sum a_i exp(c_i*v))/v is the Euclidean norm of nonnegative
+    # convex components sqrt(a_i)*exp(c_i*v/2)/v. The other terms are
+    # convex as well, so the endpoints bound the whole interval.
+    return bounds
 
 
 def main():
@@ -128,6 +230,10 @@ def main():
     print(f"Verified-head slope {slope.str(16)} and intercept {intercept.str(16)}")
     print(f"Tail mass upper bound {mass.str(16)}")
     print(f"Upper bound for 2P(v)/v on [16, 30]: {average.str(16)}")
+    verify_kln_low_height_input()
+    endpoints = density_refined_bounds(mass, slope_bound, intercept_bound)
+    require(all(x < arb("0.009982862") for x in endpoints), "density-refined normalized mass")
+    print("Gaussian/KLN convex majorant at v=12.5 and 58.125:", *(x.str(16) for x in endpoints))
 
 
 if __name__ == "__main__":
