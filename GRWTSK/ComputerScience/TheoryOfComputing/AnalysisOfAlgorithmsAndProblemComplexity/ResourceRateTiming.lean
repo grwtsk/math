@@ -114,4 +114,81 @@ theorem residual_nonidentifiability (floor residual : Nat) (positive : 0 < resid
   have hzero := congrArg Prod.fst h
   exact (Nat.ne_of_gt positive) hzero
 
+/-! ## Headroom with a measured component
+
+Time the component in disjoint intervals within the same whole run. Subtract
+their combined duration from the whole to obtain the remaining time.
+Let `L` bound the original whole time from below and `P` bound the original
+component from above. Every rival in the chosen class has component time at
+least `F`. Its remaining work can shrink by at most `D` ticks. The possible
+saving is at most `S = P + D - F` (natural subtraction). If `S < L` the
+whole-run speedup is bounded above by `L / (L - S)` as a *rational* ratio.
+
+This uses the dependence between numerator and denominator: a larger original
+time with the same absolute saving gives a smaller speedup. With `D = F = 0`
+the result specializes the fixed-work argument of Gene M. Amdahl, AFIPS 1967,
+pp. 483–485 (https://doi.org/10.1145/1465482.1465560), to component elimination.
+The endpoint formula permits deterministic measurement enclosures for `L` and
+`P` or a declared sensitivity analysis. Timer overhead estimates and trial
+scatter leave the deterministic enclosure and `D` to be established separately.
+
+For example, 90 ticks outside a 10-tick component yields a fixed-remainder cap
+of 100/90. A rival with 1 tick of other work and the same 10-tick component
+takes 11 ticks. It violates the fixed-remainder premise and exceeds that cap.
+-/
+
+/-- The component and the allowed reduction in other work contribute to the
+largest possible saving. A rival component floor can come from `serialFloor_le`. -/
+theorem component_saving (remaining part upperPart drift floor rivalRemaining rival : Nat)
+    (partUpper : part ≤ upperPart) (otherWork : remaining ≤ rivalRemaining + drift)
+    (rivalLower : rivalRemaining + floor ≤ rival) :
+    remaining + part ≤ rival + (upperPart + drift - floor) := by omega
+
+/-- Write a ratio bound as a cross-product so integer division loses no
+information. `saving < lower` makes the advertised denominator positive. -/
+theorem speedup_bound_of_saving (whole rival lower saving : Nat)
+    (wholeLower : lower ≤ whole) (improvement : whole ≤ rival + saving)
+    (positiveDenominator : saving < lower) :
+    whole * (lower - saving) ≤ rival * lower := by
+  have split : whole = lower + (whole - lower) := by omega
+  have rivalLower : (lower - saving) + (whole - lower) ≤ rival := by omega
+  calc
+    whole * (lower - saving) =
+        lower * (lower - saving) + (whole - lower) * (lower - saving) := by
+          conv => lhs; rw [split, Nat.add_mul]
+    _ ≤ (lower - saving) * lower + (whole - lower) * lower := by
+          rw [Nat.mul_comm lower (lower - saving)]
+          exact Nat.add_le_add_left (Nat.mul_le_mul_left _ (Nat.sub_le ..)) _
+    _ = ((lower - saving) + (whole - lower)) * lower := (Nat.add_mul ..).symm
+    _ ≤ rival * lower := Nat.mul_le_mul_right _ rivalLower
+
+/-- Apply the finite-endpoint speedup cap to any rival satisfying both the
+component floor and the restriction on changes to its remaining work. -/
+theorem component_speedup_bound (remaining part lower upperPart drift floor rivalRemaining rival : Nat)
+    (wholeLower : lower ≤ remaining + part) (partUpper : part ≤ upperPart)
+    (otherWork : remaining ≤ rivalRemaining + drift) (rivalLower : rivalRemaining + floor ≤ rival)
+    (positiveDenominator : upperPart + drift - floor < lower) :
+    (remaining + part) * (lower - (upperPart + drift - floor)) ≤ rival * lower :=
+  speedup_bound_of_saving _ _ _ _ wholeLower
+    (component_saving _ _ _ _ _ _ _ partUpper otherWork rivalLower) positiveDenominator
+
+/-- Endpoint sharpness in the relaxation. Choose the original whole time at
+its lower endpoint, the part at its upper endpoint, and realize the full drift
+and rival floor. This only asserts existence of a compatible timing split. -/
+theorem component_endpoint_sharp (lower upperPart drift floor : Nat)
+    (partFits : upperPart ≤ lower) (driftFits : drift ≤ lower - upperPart)
+    (floorFits : floor ≤ upperPart + drift) :
+    (lower - upperPart) + upperPart = lower ∧
+    ((lower - upperPart) - drift) + floor = lower - (upperPart + drift - floor) := by omega
+
+/-- A completed same-output rival gives a lower bound on attainable speedup
+from a lower endpoint for the original and an upper endpoint for the rival.
+When interpreted as speedup, denominator and rival time must be positive. -/
+theorem speedup_witness_of_endpoints (whole rival lower upper numerator denominator : Nat)
+    (wholeLower : lower ≤ whole) (rivalUpper : rival ≤ upper)
+    (witness : numerator * upper ≤ denominator * lower) :
+    numerator * rival ≤ denominator * whole :=
+  Nat.le_trans (Nat.mul_le_mul_left _ rivalUpper)
+    (Nat.le_trans witness (Nat.mul_le_mul_left _ wholeLower))
+
 end GRWTSK.ComputerScience.ResourceRateTiming
