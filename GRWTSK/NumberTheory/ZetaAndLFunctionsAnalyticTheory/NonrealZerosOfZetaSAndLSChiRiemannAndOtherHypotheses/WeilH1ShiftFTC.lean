@@ -178,17 +178,14 @@ private theorem integral_translated_square_eq
   rw [← intervalIntegral.integral_of_le hr, intervalIntegral.integral_const]
   simp only [sub_zero, smul_eq_mul]
 
-/-- The former near-zero H1-shift condition is NOW an exact conclusion
-for actual classical C1 source data, rather than an assumed bound. -/
-theorem nearH1ShiftBound_of_classical_derivative
+/-- The classical translation bound on the entire positive half-line. -/
+theorem realShiftEnergy_le_derivative_energy
     (f first : ℝ → ℝ)
     (hf : ∀ t : ℝ, HasDerivAt f (first t) t)
     (hfirst : Continuous first)
     (hf2 : MemLp f 2 volume)
-    (hfirst2 : MemLp first 2 volume) :
-    NearH1ShiftBound f first := by
-  intro r hr
-  have hrPos : 0 < r := hr.1
+    (hfirst2 : MemLp first 2 volume) (r : ℝ) (hrPos : 0 < r) :
+    realShiftEnergy f r ≤ r ^ 2 * (∫ t : ℝ, first t ^ 2) := by
   have hfirstSq : Integrable (fun t : ℝ => first t ^ 2) :=
     hfirst2.integrable_sq
   have hDiffSq : Integrable (fun t : ℝ => (f (t + r) - f t) ^ 2) :=
@@ -218,6 +215,17 @@ theorem nearH1ShiftBound_of_classical_derivative
     _ = r ^ 2 * (∫ t : ℝ, first t ^ 2) := by
           rw [integral_translated_square_eq first hfirst hfirstSq r hrPos.le]
           ring
+
+/-- The former near-zero H1-shift condition is NOW an exact conclusion
+for actual classical C1 source data, rather than an assumed bound. -/
+theorem nearH1ShiftBound_of_classical_derivative
+    (f first : ℝ → ℝ)
+    (hf : ∀ t : ℝ, HasDerivAt f (first t) t)
+    (hfirst : Continuous first)
+    (hf2 : MemLp f 2 volume)
+    (hfirst2 : MemLp first 2 volume) :
+    NearH1ShiftBound f first := by
+  exact fun r hr => realShiftEnergy_le_derivative_energy f first hf hfirst hf2 hfirst2 r hr.1
 
 /-- The EXACT original zeta gamma integral now has its H1 head/tail
 budget from classical derivative data, WITHOUT supplying
