@@ -7,6 +7,11 @@ prime ramp R over [v, 3v/2]. The test below proves the numerical inequalities
 in the finite-height estimate. The zero-count bound proves 2P(v)/v < 0.01
 for 16 <= v <= 30. Zero densities and a Gaussian mean square extend the
 bound to 2P(v)/v < 0.009982862 throughout [12.5, 58.125].
+On [77,80] the critical-strip calculation bounds both the full intermediate
+sum's positive mass and P(v) by 607056. A sharper calculation uses the 7/8 zero-free strip
+(OAI.NumberTheory.DirichletL.Nonvanishing, upstream revision
+7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a). It bounds the positive mass of
+the full ramp and of its right-hand intermediate sum separately.
 
 The dyadic cells come from R.A. Jacob Martone, Certified Riemann Zero Counts
 Through Height 100, 4 December 2026, §4, pp. 3–4, certified_zeta_zero_report.pdf
@@ -115,14 +120,17 @@ def head_coefficients(heights):
     return slope, intercept + remaining * 2 * d / 100
 
 
+def zero_count_error(t):
+    """Bellotti–Wong's remainder in the positive-ordinate counting function."""
+    return arb("0.10076") * t.log() + arb("0.24460") * t.log().log() + arb("8.08344")
+
+
 def tail_mass():
     h = arb(HEIGHT)
-    a, b = arb("0.10076"), arb("0.24460")
-    error = a * h.log() + b * h.log().log() + arb("8.08344")
     # E(H exp(w)) <= E(H) + c w. Integrate 2 t^(-2) dN(t) on (H,infinity),
     # retaining the lower-end subtraction -2 N(H)/H^2.
-    c = a + b / h.log()
-    return ((h / (2 * arb.pi())).log() + 1) / (arb.pi() * h) + (4 * error + c) / h**2
+    c = arb("0.10076") + arb("0.24460") / h.log()
+    return ((h / (2 * arb.pi())).log() + 1) / (arb.pi() * h) + (4 * zero_count_error(h) + c) / h**2
 
 
 def kln_tail_mass(sigma, a, b):
@@ -155,10 +163,11 @@ def verify_kln_low_height_input():
         cells.extend([(2 * k, depth + 1), (2 * k + 1, depth + 1)])
 
 
-def density_refined_bounds(mass, slope, intercept):
-    thresholds = [arb(row[0]) / 100 for row in KLN_ROWS]
+def density_layers(mass, upper_sigma):
+    rows = [row for row in KLN_ROWS if arb(row[0]) / 100 < upper_sigma]
+    thresholds = [arb(row[0]) / 100 for row in rows]
     tails = [mass]
-    for sigma, (_, a, b) in zip(thresholds, KLN_ROWS):
+    for sigma, (_, a, b) in zip(thresholds, rows):
         # Widen the published A,B by one unit in their final printed place.
         tails.append(kln_tail_mass(sigma, arb(a + 1) / 1000, arb(b + 1) / 1000))
     tails.append(arb(0))
@@ -167,44 +176,115 @@ def density_refined_bounds(mass, slope, intercept):
     # are coefficients in this identity, not separate band-mass bounds.
     weights = [a - b for a, b in zip(tails, tails[1:])]
     require(all(w > 0 for w in weights), "decreasing cumulative mass bounds")
+    offsets = [s - arb(1) / 2 for s in thresholds + [upper_sigma]]
+    return list(zip(offsets, weights))
+
+
+def gaussian_row_constant():
     pi = arb.pi()
     h = arb(HEIGHT)
-    offsets = [s - arb(1) / 2 for s in thresholds + [arb(1)]]
-    v_min, v_max = arb(25) / 2, arb(465) / 8
     # Against the unit Gaussian, the Gram row is <=12 log(|gamma|+6).
     # Bellotti–Wong bounds a unit bin containing high ordinates by twice
     # log(upper endpoint+2). Grouping by integer distance and both sides gives
     # the row using sum exp(-k^2/4)<=1+sqrt(pi) and sum k exp(-k^2/4)<=2+sqrt(pi).
     log_h = h.log()
-    bin_factor = 1 / pi + 2 * (arb(".10076") + (arb(".24460") * log_h.log()
-                              + arb("8.08344")) / log_h)
+    bin_factor = 1 / pi + 2 * zero_count_error(h) / log_h
     require(log_h > arb(1).exp() and bin_factor < 2, "unit-bin zero count")
     row_factor = 4 * (1 + pi.sqrt() + (2 + pi.sqrt()) / ((h + 6) * (h + 6).log()))
     require(row_factor < 12, "Gaussian Gram row bound")
-    gaussian = 12 * pi.sqrt() * (arb(1) / 2).exp() * (h + 6).log() / h**2
+    return 12 * pi.sqrt() * (arb(1) / 2).exp() * (h + 6).log() / h**2
+
+
+def gaussian_and_signed_bounds(layers, v, rate):
+    """Return the squared absolute-integral majorant before reflection, and the signed bound."""
+    require(0 < rate < 2 * layers[0][0], "summability of the weighted unit-cell bounds")
+    # Cauchy–Schwarz with weights exp(-rate*(j+1/2)): each geometric sum
+    # contributes 1/(2*sinh(rate/2)) at its own rate.
+    square = sum(w * (3 * d * v).exp() / (2 * (d - rate / 2).sinh()) for d, w in layers)
+    square *= gaussian_row_constant() / (2 * (rate / 2).sinh())
+    signed = sum(2 * w * (3 * d * v / 2).exp() for d, w in layers) / HEIGHT
+    return square, signed
+
+
+def reflection_factor(layers, v_min):
     # Cover [v,3v/2] by unit cells from the right, extending the last partial
     # cell leftward. Each center x >= v-1/2. After reflection, bound
     # cosh(2*theta*x) <= reflection * exp(2*theta*x) at the positive band edges.
-    reflection = (1 + (-4 * offsets[0] * (v_min - arb(1) / 2)).exp()) / 2
+    return (1 + (-4 * layers[0][0] * (v_min - arb(1) / 2)).exp()) / 2
+
+
+def density_refined_bounds(mass, slope, intercept):
+    layers = density_layers(mass, arb(1))
+    v_min, v_max = arb(25) / 2, arb(465) / 8
+    reflection = reflection_factor(layers, v_min)
     rate = arb("0.47")
-    require(0 < rate < 2 * offsets[0], "summability of the weighted unit-cell bounds")
-    # Cauchy–Schwarz with cell weights exp(-rate*(j+1/2)), j>=0. Each
-    # geometric series contributes 1/(2*sinh(rate/2)) at its own rate.
-    gaussian *= reflection / (2 * (rate / 2).sinh())
     bounds = []
     for v in (v_min, v_max):
         head = 2 * slope + 2 * intercept / v
-        elementary = 4 * (2 * pi).log() * (-v / 2).exp() / v
-        square = sum(w * (3 * d * v).exp() / (2 * (d - rate / 2).sinh())
-                     for w, d in zip(weights, offsets))
+        elementary = 4 * (2 * arb.pi()).log() * (-v / 2).exp() / v
+        square, signed = gaussian_and_signed_bounds(layers, v, rate)
         # For the real high-zero sum F, 2F_+ = F + |F|. Integration of F
         # itself costs <= 2 exp(3*d*v/2)/H per unit of reflected mass.
-        signed = sum(2 * w * (3 * d * v / 2).exp() for w, d in zip(weights, offsets)) / h
-        bounds.append(head + elementary + ((gaussian * square).sqrt() + signed) / v)
+        bounds.append(head + elementary + ((reflection * square).sqrt() + signed) / v)
     # sqrt(sum a_i exp(c_i*v))/v is the Euclidean norm of nonnegative
     # convex components sqrt(a_i)*exp(c_i*v/2)/v. The other terms are
     # convex as well, so the endpoints bound the whole interval.
     return bounds
+
+
+def moving_height(v):
+    """The classical cutoff Y(v) in WeilCenteredRampMovingHeight."""
+    # For v>e, V=(v/log(v))^(1/3)>1 and V'=(log(v)-1)/(3 V^2 log(v)^2)<1/3.
+    # Thus (log Y)'=3/8 - V'/1000 > 0 on both intervals checked below.
+    require(v > arb(1).exp(), "monotonicity range of the moving height")
+    return (3 * v / 8 - (v / v.log()).root(3) / 1000).exp()
+
+
+def verify_intermediate_range(mass, slope, intercept):
+    # At every v in this short interval the height band has positive width,
+    # but all enclosed zeros have beta=1/2 by Platt–Trudgian Theorem 1.
+    h_star = 3_000_175_332_800
+    lo = moving_height(arb("76.61930"))
+    last_v = arb("76.61945")
+    hi = moving_height(last_v)
+    require(HEIGHT < lo < hi < h_star, "band inside the verified height")
+    # The derivative of the smooth counting term is log(t/(2*pi))/(2*pi).
+    # All phases have modulus one; two signs times the window length v/2
+    # give v times the positive-ordinate count divided by H^2.
+    h, two_pi = arb(HEIGHT), 2 * arb.pi()
+    count = (hi - h) * (hi / two_pi).log() / two_pi + zero_count_error(h) + zero_count_error(hi)
+    absolute_mass = last_v * count / h**2
+    require(absolute_mass < arb("6.151e-15"), "complete on-line band's absolute integral")
+    print("On [76.61930, 76.61945] the right-hand intermediate sum vanishes.")
+    print("Complete intermediate sum, absolute integral upper bound:", absolute_mass.str(16))
+
+    v_min, v_max = arb(77), arb(80)
+    lo_ratio, hi_ratio = moving_height(v_min) / HEIGHT, moving_height(v_max) / HEIGHT
+    require(arb("1.15345") < lo_ratio < hi_ratio < arb("3.553"), "active height interval")
+    # The spectral upper bounds and the affine head bound increase with v;
+    # the elementary remainder decreases with v.
+    head_and_remainder = slope * v_max + intercept + 2 * two_pi.log() * (-v_min / 2).exp()
+    print("Y(v)/H at 77 and 80:", lo_ratio.str(16), hi_ratio.str(16))
+    for label, cap, rate, band_bound, full_bound in (
+        ("Critical strip", arb(1), arb("0.50"), arb(607056), arb(607056)),
+        ("7/8 strip", arb(7) / 8, arb("0.37"), arb("42.864"), arb("43.193")),
+    ):
+        layers = density_layers(mass, cap)
+        square, signed = gaussian_and_signed_bounds(layers, v_max, rate)
+        # Cutting off by height preserves reflection. The same cumulative
+        # Gaussian and signed estimates cover both the band and the entire tail.
+        band_mass = ((reflection_factor(layers, v_min) * square).sqrt() + signed) / 2
+        full_mass = head_and_remainder + band_mass
+        require(band_mass < band_bound and full_mass < full_bound, f"{label} positive-mass bounds")
+        print(f"{label}, [77, 80]: complete band and full ramp positive-mass upper bounds",
+              band_mass.str(16), full_mass.str(16))
+        if cap < 1:
+            # A selected right-hand subset has at most half the symmetric
+            # mass at every threshold, by charging its matching left partners.
+            right_mass = ((square / 2).sqrt() + signed / 2) / 2
+            require(right_mass < band_bound, "7/8 strip right-hand positive mass")
+            require((1 + full_mass).log() / v_min < arb(1) / 20, "window growth exponent")
+            print("7/8 strip, right-hand intermediate positive-mass upper bound:", right_mass.str(16))
 
 
 def main():
@@ -234,6 +314,7 @@ def main():
     endpoints = density_refined_bounds(mass, slope_bound, intercept_bound)
     require(all(x < arb("0.009982862") for x in endpoints), "density-refined normalized mass")
     print("Gaussian/KLN convex majorant at v=12.5 and 58.125:", *(x.str(16) for x in endpoints))
+    verify_intermediate_range(mass, slope_bound, intercept_bound)
 
 
 if __name__ == "__main__":
