@@ -85,7 +85,14 @@ For the actual signed sum, a bound on all sufficiently late windows follows by s
 \]
 Indeed the absolute near-separation contribution costs \(O(v^2 e^{2\sqrt v})\), and the full square integrates the majorant \(h^{-2}\exp(t-2dD(t))\). Since \(D'(t)=o(1)\), that integral is bounded by a constant times its value at the right endpoint. This direct allowance still has positive exponential rate. The Desktop manuscript *Phase-Modulated Dyadic Mellin Filters for the Dirichlet Beta Function*, Theorem 5.1, assumes a weighted-energy estimate for \(\chi_4\); the supplied *Weil positivity from signed transfer slices*, §12, leaves the residual Schur inequality on exhausting windows as the independent input. Neither supplies the required upper estimate for \(\mathcal E_v\). [Direct prime-number-theorem bound and manuscript provenance](WeilCenteredPrimeCountPairs.md) · [Schur manuscript scope and source identities](WeilCenteredRampPrimeDeficit.md#integer-cells)
 
-As a finite check of the observed statistic, on the full window \(v=\log64,\ b=\log512\) one has \(-3.59<C_v(e^{\sqrt v})<-2.09\). The fixture encloses the ordered prime-pair, mixed, and continuous terms separately. It verifies the ordered prime-pair contribution a second way by intersecting the exact support intervals of each pair. This window is unselected. A separate crossing calculation locates a genuine selected window near \(v=1102\) for \(B=1\). [Signed interval fixture](../../../scripts/verify_weil_far_prime_pairs.py) · [Selected-window proof and finite bounds](WeilCenteredSelectedPrimeWindow.md)
+A sharper unconditional estimate retains the next term from the classical zero-free region. Its leading exponent is still \(b\). At the largest separations, an interval of \(h\sqrt x/v^2\) possible shifts at each \(t\) contributes only \(O(1/v)\) in total absolute mass. For the interior shifts an additive-phase average gives a subexponential bound on almost every phase, with the untwisted phase still unresolved. [Upper bound for the full remainder](WeilCenteredPrimePairRemainderRate.md) · [Edge estimate and phase average](WeilCenteredPrimePairPhases.md)
+
+On the unselected full window \(v=\log64,\ b=\log512,\ L=e^{\sqrt v}\), direct outward-rounded enclosures give
+\[
+ -3.59<C_v(L)<-2.09,\qquad -5.75<M_v(L)<-4.93,\qquad
+ 1.34<C_v(L)-M_v(L)<3.65,\qquad 2.8836<\mathcal E_v<2.8840 .
+\]
+The signed covariance is negative, while both remainders are positive. To compute \(\mathcal E_v\), the fixture sums the actual coefficient at each lattice pair \((n,n+d)\) using its exact \(x\)-support \([64,512]\cap[(n+d)e^{-h},n]\). The strict cutoff is \(d\ge8\), since \(7<L<8\). It encloses the twin-prime product through primes \(p\le K=10^6\). The remaining multiplier is in \([(K-1)/K,1]\) by extending the product to all integer denominators \(j\ge K\), where \(\prod(1-j^{-2})=(K-1)/K\). For each even shift the uncentered model integrates \(2\mathfrak S(d) W_v(y,y+d)g(y)g(y+d)\) in \(y\) by certified ball quadrature, split where either support endpoint changes formula. Subtracting the continuous pair integral gives \(M_v\). The enclosure of \(C_v-M_v\) retains the actual mixed prime/continuous integral. A separate existence proof locates a selected window near \(v=1102\) for \(B=1\). [Signed interval fixture](../../../scripts/verify_weil_far_prime_pairs.py) · [Selected-window proof and finite bounds](WeilCenteredSelectedPrimeWindow.md)
 
 ## Removing integers with a small prime factor
 
@@ -97,3 +104,48 @@ The same marginal argument gives a comparison of the actual covariance on a smal
  D_q=\frac q{\varphi(q)}\,2^{\pi(v)}.                                   \tag{4}
 \]
 On \(J_t\), \(a_n^{(q)}=0\) whenever some prime through \(v\) divides \(n\). For any interval of real length \(w\) the count of integers coprime to \(q\) is \(w\varphi(q)/q+O(2^{\pi(v)})\): expand \(\mathbf1_{(n,q)=1}=\sum_{d\mid(n,q)}\mu(d)\) and bound the rounding error for each divisor. Partial summation against \(g\) bounds the discrepancy of \(\sum_n\lambda_q(n)g(n)\delta_n\) from \(m\) on every subinterval of \(J_t\) by \(O(D_q/t)\). Also \(D_q\le4^{\pi(v)}=\exp(O(v/\log v))=o(U)\), so this positive measure still has total mass \(O(U/t)\) there. The same two-interval argument proves (4). Its error is \(e^{o(v)}\). This reduction removes all such small-prime divisibility effects from the support of the actual sum and leaves the correlation between pairs of surviving integers unresolved. End-to-end Lean verification and independent human review of (1)–(4) are NOT_RUN.
+
+## Odd separations and the singular series on the surviving pairs
+
+The odd-shift part of \(\mathcal E_v\) can be expressed through one prime count. At fixed \(t\) write \(G_o,G_e\) for the sums of \(g(n)\) over the odd and even integers of \(J_t\), respectively, and \(P_t=P(J_t)\), \(m_t=m(J_t)\). On late windows every prime is odd. With all positive odd shifts included, the doubled inner sum defining \(\mathcal E_v\) is exactly
+\[
+ 2(P_t-G_o)(-G_e)+2G_oG_e=2G_e(2G_o-P_t).
+\]
+Here \(\mathfrak S(d)=0\) and the factor two counts both orders. For a single odd \(d\), the inner summand is
+\(-a_n g(n+d)-g(n)a_{n+d}\). Each of the two sums is a one-prime discrepancy on a subinterval of \(J_t\) with a translated decreasing weight of supremum at most \(1/t\). On every such subinterval the difference between the prime count and the sum of \(g\) is \(O(xt^{-1}e^{-cD(t)})\) for any fixed \(0<c<0.1853\), by partial summation of the bound for \(\theta\) and integer quadrature. A second partial summation gives \(O(xt^{-2}e^{-cD(t)})\) per shift, uniformly in \(d\). The normalized integral for each odd shift is therefore \(O((b-v)h^{-2}e^{-cD(v)})\), including shifts comparable to the window width. Removing the odd shifts through \(L\) costs \(o(1)\), since \(D(v)/\sqrt v\to\infty\). [Johnston and Yang, Theorem 1.4, (1.8)](https://arxiv.org/pdf/2204.01980#page=2)
+
+Both \(2G_o\) and \(2G_e\) equal \(m_t+O(1/t)\) by quadrature with lattice spacing two. Since \(P_t+m_t\ll U/t\), the entire odd part with the original cutoff satisfies
+\[
+ \mathcal E_v^{\rm odd}
+ =\int_v^b \frac{t m_t}{h\sqrt x}\,Q(t)\,dt+O((b-v)/h),
+ \qquad Q(t)=\frac{t}{h\sqrt x}(m_t-P_t).
+\]
+The coefficient of \(Q(t)\) is positive and of order \(\sqrt{x}\). The per-shift estimate by itself therefore gives no subexponential bound for the sum over all odd shifts.
+
+Chou, Haag, Huryn and Ledoan also isolate a one-prime fluctuation by summing prime-pair errors. Their statistic sums squares over separations for \(\Lambda\)-weighted pairs with both endpoints in \([1,N]\). Their unconditional Theorem 2 gives an omega lower bound from zeros of zeta. Their conjectured \(N^2\log^2 N\) asymptotic for that statistic would imply RH. Neither assertion gives an upper bound for the signed moving-window sum here. [Chou, Haag, Huryn and Ledoan, arXiv v1, Theorem 2 and §3](https://arxiv.org/pdf/2308.14888v1#page=5)
+
+One can carry both the empirical correlations and their singular-series model onto the same sifted support. Let \(z=v\sqrt{\log v}\), \(q=\prod_{p\le z}p\), \(c_q=q/\varphi(q)\), \(r_n=c_q\mathbf1_{(n,q)=1}g(n)\), and \(a'_n=\mathbf1_{\{n\ {\rm prime}\}}-r_n\). For even \(d\) put
+\[
+ \nu_p(d)=\#\{0\bmod p,-d\bmod p\},\qquad
+ \Delta_q(d)=\prod_{p\le z}(1-\nu_p(d)/p),\qquad
+ S_{>z}(d)=\frac{\mathfrak S(d)}{c_q^2\Delta_q(d)}.
+\]
+In the first formula the cardinality counts distinct residue classes. For the same strict separation cutoff, one has
+\[
+ \mathcal E_v=
+ 2\int_I\frac{t^2}{h^2x}
+  \sum_{\substack{L<d\le U\\2\mid d}}
+  \sum_{\substack{x<n\le Y-d\\(n(n+d),q)=1}}
+  \left[a'_na'_{n+d}-(S_{>z}(d)-1)r_nr_{n+d}\right]dt
+ +O\!\left(\frac{b-v}{h}\,z^2 3^{\pi(z)}\right).
+\]
+The error is \(e^{o(v)}\) since \(\pi(z)\ll z/\log z=o(v)\). The identity allows the odd contribution and its one-prime counterpart among the even shifts to be removed together.
+
+Indeed, the single-site comparison from (4) has discrepancy \(O(c_q2^{\pi(z)}/t)\) on each subinterval. It applies to both products \([P-\mu,P-\mu]\) and \([\mu,\mu]\) when \(\mu\) is replaced by \(\sum r_n\delta_n\). For the uncentered model, a real interval of length \(w\) contains \(w\Delta_q(d)+O(3^{\pi(z)})\) integers with \((n(n+d),q)=1\). Inclusion–exclusion assigns to each prime either no restriction or one of at most two excluded classes. The Chinese remainder theorem gives a single arithmetic progression for each resulting term, with rounding error at most one. For even \(d\), \(\Delta_q(d)^{-1}\ll z^2\), by bounding its reciprocal by \(2\prod_{3\le j\le\lfloor z\rfloor}(1-2/j)^{-1}\). Also \(c_q\le \lfloor z\rfloor\). Partial summation against \(g(n)g(n+d)\) now replaces the all-integer uncentered model at shift \(d\) by the sifted model at cost \(O(\mathfrak S(d)z^2 3^{\pi(z)}/t^2)\). Summing uses \(\sum_{d\le U}\mathfrak S(d)\ll U\). Odd shifts have zero uncentered model and no sifted pairs. Multiplication by \(t^2/(h^2x)\) proves the displayed error bound.
+
+The remaining local factor satisfies, uniformly for every allowed even shift,
+\[
+ |S_{>z}(d)-1|\ll \frac1z+\frac{b+1}{z\log z}
+                   \ll (\log v)^{-3/2}.
+\]
+In the Euler product over \(p>z\), primes not dividing \(d\) contribute \(1-1/(p-1)^2\) and prime divisors contribute \((1-1/p)^{-1}\). The sum of the absolute logarithms is \(O(1/z+\log(2d)/(z\log z))\), since \(d\) has at most \(\log d/\log z\) prime divisors above \(z\). Uniform closeness to one still multiplies the large mass of surviving pairs. The cofinal upper bound concerns their signed centered sum. These comparisons are analytic and have no Lean verification or independent human review.

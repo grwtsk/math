@@ -1,4 +1,4 @@
-"""Enclose the signed distant-pair statistic of WeilCenteredPrimeCountPairs.md.
+"""Enclose the distant-pair statistic, singular-series model and lattice remainder.
 
 grwtsk contributors
 
@@ -9,12 +9,98 @@ Run: uv run --no-project --with python-flint==0.9.0 scripts/verify_weil_far_prim
 
 from math import isqrt
 
-from flint import arb, ctx
+from flint import acb, arb, ctx
 
 
 def require(test, message):
     if not test:
         raise SystemExit(f"Verification failed: {message}")
+
+
+def singular_series(last_shift):
+    """Enclose all parity and odd-prime factors, including the infinite product tail."""
+    cutoff = max(1_000_000, last_shift)
+    sieve = bytearray(b"\x01") * (cutoff + 1)
+    for p in range(2, isqrt(cutoff) + 1):
+        if sieve[p]:
+            sieve[p * p::p] = bytes((cutoff - p * p) // p + 1)
+    product = arb(1)
+    multipliers = [arb(0)] + [arb(0) if d % 2 else arb(2) for d in range(1, last_shift + 1)]
+    for p in range(3, cutoff + 1, 2):
+        if sieve[p]:
+            product *= 1 - arb(1) / (p - 1)**2
+            for d in range(2 * p, last_shift + 1, 2 * p):
+                multipliers[d] *= arb(p - 1) / (p - 2)
+    # For p > cutoff, p-1 >= cutoff. Extending the tail product to all
+    # integer denominators j >= cutoff gives (cutoff-1)/cutoff by telescoping.
+    twin_constant = product * (arb(cutoff - 1) / cutoff).union(1)
+    return twin_constant, [factor * twin_constant for factor in multipliers]
+
+
+def weight_primitive(x, log_x, h):
+    """Primitive of (log x)^2/(h^2 x^2) dx, also for complex quadrature."""
+    return -(log_x**2 + 2 * log_x + 2) / (h**2 * x)
+
+
+def lattice_and_model(start, end, h, expansion, separation, primes):
+    first = int(separation.floor().unique_fmpz()) + 1
+    last = int(((expansion - 1) * end).floor().unique_fmpz())
+    top = int((expansion * end).floor().unique_fmpz())
+    require(first - 1 < separation < first, "strict lattice separation")
+    twin_constant, series = singular_series(last)
+    prime_set = set(primes)
+    g = {n: 1 / arb(n).log() for n in range(start + 1, top + 1)}
+    a = {n: int(n in prime_set) - weight for n, weight in g.items()}
+    upper_weight, lower_weight = {}, {}
+    for n in g:
+        upper = arb(min(n, end))
+        lower = (arb(n) / expansion).max(start)
+        upper_weight[n] = weight_primitive(upper, upper.log(), h)
+        lower_weight[n] = weight_primitive(lower, lower.log(), h)
+
+    remainder, model = arb(0), arb(0)
+    for d in range(first, last + 1):
+        centered, background = arb(0), arb(0)
+        for n in range(start + 1, top - d + 1):
+            # The joint support in x is [max(start,(n+d)/exp(h)), min(n,end)].
+            w = (upper_weight[n] - lower_weight[n + d]).max(0)
+            centered += w * a[n] * a[n + d]
+            background += w * g[n] * g[n + d]
+        remainder += 2 * (centered - (series[d] - 1) * background)
+
+        if d % 2:
+            continue
+        # Fubini gives the uncentered model contribution at this shift:
+        # 2*S(d)*integral W(y,y+d)/(log(y)*log(y+d)) dy. The overlap
+        # endpoints change formulas only at the two interior cuts below.
+        left = (arb(d) / (expansion - 1)).max(start)
+        right = expansion * end - d
+        require(left < right, "positive continuous support")
+        cuts = [left, right]
+        for cut in (expansion * start - d, arb(end)):
+            if left < cut < right:
+                cuts.append(cut)
+            else:
+                require(cut < left or right < cut, "undecided continuous support cut")
+        cuts.sort()
+        for lower, upper in zip(cuts, cuts[1:]):
+            middle = (lower + upper) / 2
+            moving_lower = expansion * start < middle + d
+            moving_upper = middle < end
+            require(moving_lower or middle + d < expansion * start, "lower support branch")
+            require(moving_upper or end < middle, "upper support branch")
+
+            def integrand(y, analytic):
+                lo = (y + d) / expansion if moving_lower else acb(start)
+                hi = y if moving_upper else acb(end)
+                w = weight_primitive(hi, hi.log(analytic=analytic), h)
+                w -= weight_primitive(lo, lo.log(analytic=analytic), h)
+                return w / (y.log(analytic=analytic) * (y + d).log(analytic=analytic))
+
+            part = acb.integral(integrand, lower, upper, rel_tol=1e-15, abs_tol=1e-15)
+            require(part.is_finite() and part.imag.contains(0), "continuous shift integral")
+            model += 2 * series[d] * part.real
+    return twin_constant, remainder, model
 
 
 def continuous_pairs(left, right, separation):
@@ -46,8 +132,8 @@ def continuous_pairs(left, right, separation):
     return (2 * step * lower).union(2 * step * upper)
 
 
-def main():
-    ctx.prec = 160
+def main(precision=160):
+    ctx.prec = precision
     start, end = 64, 512
     h = (-arb(start).log().sqrt()).exp()
     expansion, separation = h.exp(), 1 / h
@@ -68,14 +154,9 @@ def main():
     require(all(a < b for a, b in zip(points, points[1:])), "breakpoint ordering")
     bounds = {p: ((arb(p) - separation).li(), (arb(p) + separation).li()) for p in primes}
 
-    def weight_primitive(x):
-        log_x = x.log()
-        # Primitive of (log x)^2/(h² x²) dx, the exact integration weight.
-        return -(log_x**2 + 2 * log_x + 2) / (h**2 * x)
-
     def endpoint(x):
         y = expansion * x
-        return x, y, x.li(), y.li(), weight_primitive(x)
+        return x, y, x.li(), y.li(), weight_primitive(x, x.log(), h)
 
     pp, pm, mm = arb(0), arb(0), arb(0)
     left, y_left, li_left, li_y_left, initial = endpoint(points[0])
@@ -116,7 +197,7 @@ def main():
         for p in primes[:i]:
             hi = arb(min(p, end))
             if q - p >= 8 and lo < hi:
-                direct += 2 * (weight_primitive(hi) - weight_primitive(lo))
+                direct += 2 * (weight_primitive(hi, hi.log(), h) - weight_primitive(lo, lo.log(), h))
     require(pp.overlaps(direct) and abs(pp - direct) < arb("1e-32"), "ordered prime-pair check")
 
     signed = pp - 2 * pm + mm
@@ -126,6 +207,16 @@ def main():
     print("Ordered continuous pairs:", mm.str(12))
     print("Signed distant-pair interval endpoints:", signed.lower().str(12), signed.upper().str(12))
     require(arb("-3.59") < signed < arb("-2.09"), "signed distant-pair enclosure")
+    twin_constant, remainder, model = lattice_and_model(start, end, h, expansion, separation, primes)
+    centered_model = model - mm
+    difference = pp - 2 * pm + 2 * mm - model
+    for name, value in (("Twin-prime product", twin_constant), ("Uncentered pair model", model),
+                        ("Centered pair model M", centered_model), ("Lattice remainder E", remainder),
+                        ("Observed difference C-M", difference)):
+        print(name + " interval endpoints:", value.lower().str(12), value.upper().str(12))
+    require(arb("-5.75") < centered_model < arb("-4.93"), "centered singular-series model")
+    require(arb("2.8836") < remainder < arb("2.8840"), "positive actual lattice remainder")
+    require(arb("1.34") < difference < arb("3.65"), "positive observed difference from model")
 
 
 if __name__ == "__main__":
