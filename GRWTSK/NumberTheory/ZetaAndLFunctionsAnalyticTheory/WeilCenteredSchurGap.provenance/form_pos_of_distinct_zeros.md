@@ -1,0 +1,9 @@
+# Strict positivity from a finite excess of distinct divisor points
+
+Declaration `GRWTSK.NumberTheory.WeilCenteredArithmetic.SchurGap.form_pos_of_distinct_zeros`. [Canonical Lean source](../WeilCenteredSchurGap.lean)
+
+R.A. Jacob Martone, *Exhausting support windows by certified Schur bounds*, December 5, 2026, supplied edition, PDF SHA-256 `81e4457a433c64943a13448434ef4fb3723b785a81fa67710c68c30f901240c0`. §4.1, (4.1)–(4.2), and §4.2, (4.4), pp. 6–7. Local finite version with explicit Jensen parameters and RH.
+
+The underlying complex coordinate embeds the actual zero subtype injectively. Its finite image therefore has the same cardinality. The Jensen estimate for the entire centered transform forces one reading to be nonzero. The corresponding positive singleton term lower-bounds the arithmetic form. A finite list of putative heights without attached zero proofs would require separate certification for this conclusion. [Pinned local finite-divisor Jensen bound](https://github.com/grwtsk/math/blob/6e0aca43c9978a2ecf74d4e095f94b705e22b1f1/GRWTSK/FunctionsOfAComplexVariable/JensenFiniteMultiplicity.lean) · [Native conductor-one square-sum identity and finite lower bound](https://github.com/grwtsk/math/blob/6e0aca43c9978a2ecf74d4e095f94b705e22b1f1/GRWTSK/NumberTheory/ZetaAndLFunctionsAnalyticTheory/WeilCenteredCriterion.lean)
+
+Lean source blob `2306be714630572eb3112b48a2b0957e59c9c31f`, SHA-256 `5b868ade0c3c5ddcd2dbd2f1ad5eabb5f60e9ff51628216c6cca29f5865a8254`. Lean v4.34.1, Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`. Source elaboration, target build and module kernel replay against existing imports passed. The declaration’s transitive axiom audit returned `propext`, `Classical.choice` and `Quot.sound`. Fresh replay of the entire dependency closure and independent analytical review are `NOT_RUN`.

@@ -1,0 +1,9 @@
+# Distinct-divisor growth required by the sampling argument
+
+Declaration `GRWTSK.NumberTheory.WeilCenteredArithmetic.SchurGap.DistinctZerosSuperlinear`. [Canonical Lean source](../WeilCenteredSchurGap.lean)
+
+R.A. Jacob Martone, *Exhausting support windows by certified Schur bounds*, December 5, 2026, supplied edition, PDF SHA-256 `81e4457a433c64943a13448434ef4fb3723b785a81fa67710c68c30f901240c0`. §4.1, p. 6, use of Conrey after (4.2). Definition of the arithmetic density input, quantified over actual finite subsets of the native zero divisor.
+
+Every affine function br+d must be exceeded by the number of distinct divisor points in some disk of radius r≥1 about the prescribed fixed center. By Conrey’s Theorem 1 the proportion of simple line zeros has lower limit at least 0.401. With the Riemann–von Mangoldt asymptotic, their number up to T grows at least as a constant times T log T. They have distinct ordinates and all lie inside a disk about c of radius T+|c−1/2|. Taking T sufficiently large gives the displayed input. Multiplicity-weighted counts alone permit repetition at one ordinate. Conrey’s theorem and its identification with this predicate are analytical inputs without a new Lean proof here. J. B. Conrey, *More than two fifths of the zeros of the Riemann zeta function are on the critical line*, J. Reine Angew. Math. 399 (1989), 1–26. [Definitions and Theorem 1, pp. 3–4](https://aimath.org/~kaur/publications/24.pdf#page=4)
+
+Lean source blob `2306be714630572eb3112b48a2b0957e59c9c31f`, SHA-256 `5b868ade0c3c5ddcd2dbd2f1ad5eabb5f60e9ff51628216c6cca29f5865a8254`. Lean v4.34.1, Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`. Source elaboration, target build and module kernel replay against existing imports passed. The declaration’s transitive axiom audit returned `propext`, `Classical.choice` and `Quot.sound`. Fresh replay of the entire dependency closure and independent analytical review are `NOT_RUN`.

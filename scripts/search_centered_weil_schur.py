@@ -1,0 +1,240 @@
+"""Generate whole-window Schur certificates for the full centered Riemann Weil form.
+
+Local attribution is grwtsk contributors. Uses python-flint 0.9.0. Each accepted
+tuple certifies every complex test on [-n/4,n/4]. The proof and the dependency
+of all-window search termination are in WeilCenteredSchurExhaustion.md.
+"""
+
+import argparse
+from fractions import Fraction
+from itertools import count
+from math import isqrt
+import json
+from pathlib import Path
+
+from flint import arb, arb_mat, ctx
+
+from replay_centered_cosine_schur import positive_integer_ldl
+from verify_centered_schur_window import dyadic_triangle, hat_matrices
+
+
+class Unresolved(ArithmeticError):
+    """The tuple did not prove the requested inequality."""
+
+
+def ball(q):
+    return arb(q.numerator) / q.denominator
+
+
+def prime_translations(width):
+    """All active prime powers, weights, and an upper norm of the compressed sum."""
+    bound = int(width.exp().upper().ceil().unique_fmpz())
+    sieve = bytearray([1]) * (bound + 1)
+    for i in range(2, isqrt(bound) + 1):
+        if sieve[i]:
+            sieve[i*i::i] = bytes((bound - i*i) // i + 1)
+    terms = []
+    norm = arb(0)
+    for p in range(2, bound + 1):
+        if not sieve[p]:
+            continue
+        q = p
+        while q <= bound:
+            u = arb(q).log()
+            if u >= width:
+                break
+            if not u < width:
+                raise Unresolved("prime cutoff not separated at this precision")
+            w = arb(p).log() / arb(q).sqrt()
+            # On each residue class modulo u the translation and its adjoint
+            # give the path adjacency, of length at most ceil(width/u) a.e.
+            length = int((width / u).upper().ceil().unique_fmpz())
+            norm += 2 * w * (arb.pi() / (length + 1)).cos()
+            terms.append((q, u, w))
+            q *= p
+    return terms, norm.upper()
+
+
+def hat_values(shift, weight, midpoint, left, right, cells):
+    """One-sided limits of a zero-extended hat pair on this open panel."""
+    where = midpoint + shift
+    if where < 0 or where > cells:
+        return ()
+    floor = where.floor().unique_fmpz()
+    if floor is None or not 0 <= int(floor) < cells:
+        raise Unresolved("translated cells need a finer location enclosure")
+    i = int(floor)
+    a, b = left + shift - i, right + shift - i
+    return ((i, weight*(1-a), weight*(1-b)), (i+1, weight*a, weight*b))
+
+
+def add_products(matrix, v, w, scale):
+    """Integral of products of piecewise affine functions from their endpoint limits."""
+    for i, (a, b) in v.items():
+        for j, (c, d) in w.items():
+            matrix[i][j] += scale * (a * (2*c+d) + b * (c+2*d))
+
+
+def prime_blocks(terms, width, cells, need_square):
+    """Mass-coordinate matrices T*PT and T*P²T for the very same projection."""
+    dimension = cells + 1
+    def zeros():
+        return [[arb(0) for _ in range(dimension)] for _ in range(dimension)]
+    first = zeros()
+    second = zeros() if need_square else None
+    if not terms:
+        return first, second
+    h = width / cells
+    shifts = [(direction*u/h, w) for _, u, w in terms for direction in (-1, 1)]
+    panels = [arb(k) for k in range(dimension)]
+    for shift, _ in shifts:
+        for k in range(dimension):
+            knot = k - shift
+            if knot < 0 or knot > cells:
+                continue
+            if not (knot > 0 and knot < cells):
+                raise Unresolved("translated endpoint needs higher precision")
+            panels.append(knot)
+    # Exact rational interval endpoints order the proposed list. A subsequent
+    # rigorous separation check certifies every ordering decision.
+    panels.sort(key=lambda x: x.lower().fmpq())
+    for left, right in zip(panels, panels[1:]):
+        if not left < right:
+            raise Unresolved("translated breakpoints not separated")
+        mid = (left + right) / 2
+        source = {i: (a, b) for i, a, b in hat_values(0, 1, mid, left, right, cells)}
+        image = {}
+        for shift, weight in shifts:
+            for i, a, b in hat_values(shift, weight, mid, left, right, cells):
+                old_a, old_b = image.get(i, (0, 0))
+                image[i] = (old_a+a, old_b+b)
+        scale = (right-left)*h/6
+        add_products(first, source, image, scale)
+        if need_square:
+            add_products(second, image, image, scale)
+    return first, second
+
+
+def corrected_gate(index, filters, cells, margin, mode):
+    """Return an interval enclosure of the complete mass-coordinate Schur minorant."""
+    radius = Fraction(index, 4)
+    A = ball(radius)
+    h = 2*A/cells
+    terms, p = prime_translations(2*A)
+    eta = (2 * h**2 / arb.pi()**2 *
+           (filters*(2*filters-1) + (2*A + 2*A.sinh())/4)).upper()
+    mu = ball(margin)
+    # Check the inexpensive complementary block before allocating the FE matrices.
+    contact = arb.const_euler() + (8*arb.pi()).log() + arb.pi()/2
+    alpha = sum(4/arb(4*j+1) for j in range(filters)) - contact
+    one_sided = eta/2
+    complement_error = one_sided if mode == "mixed" else eta
+    d = (alpha.lower() - p - complement_error - mu).lower()
+    if not d > 0:
+        raise Unresolved("complementary floor is unresolved or nonpositive")
+    alpha_fe, mass_values, compact = hat_matrices(radius, filters, cells)
+    if not alpha.overlaps(alpha_fe):
+        raise RuntimeError("inconsistent contact/rate normalization")
+    mass = arb_mat(mass_values)
+    use_gram = bool(terms) and mode in ("gram", "mixed")
+    prime, square = prime_blocks(terms, 2*A, cells, use_gram)
+    P = arb_mat(prime)
+    finite_charge = mu if mode == "mixed" else mu + eta
+    K = (alpha_fe-finite_charge)*mass + arb_mat(compact) - P
+    if use_gram:
+        # T is hat synthesis, Π=T G⁻¹ T*.  In coefficient coordinates
+        # B*B = T*P²T − (T*PT)* G⁻¹ (T*PT).
+        try:
+            coefficients = mass.solve(P)
+        except (ValueError, ZeroDivisionError) as error:
+            raise Unresolved("mass solve could not be enclosed") from error
+        residual_gram = arb_mat(square) - P.transpose()*coefficients
+        if mode == "mixed":
+            # Keep the compact block exact on the retained vectors. The
+            # unprojected mixed compact block costs <= eta/2 in operator norm.
+            penalty = 2*(residual_gram + (one_sided**2)*mass)/d
+        else:
+            penalty = residual_gram/d
+    elif mode == "mixed":
+        penalty = (one_sided**2/d)*mass
+    else:
+        penalty = (p**2/d)*mass
+    gate = K - penalty
+    return gate.tolist(), [q for q, _, _ in terms], eta, p, d
+
+
+def tuples():
+    """Dovetail powers of two in all four parameters, including arithmetic precision."""
+    for level in count():
+        for mesh in range(level+1):
+            for rates in range(level-mesh+1):
+                for precision in range(level-mesh-rates+1):
+                    shrink = level-mesh-rates-precision
+                    yield 2**rates, 2**mesh, Fraction(1, 2**(shrink+1)), 64*2**precision
+
+
+def certify(index, filters, cells, margin, bits, mode, include_matrix=False):
+    ctx.prec = bits
+    corrected, primes, eta, p, d = corrected_gate(index, filters, cells, margin, mode)
+    triangle = dyadic_triangle(corrected, bits)
+    replay = positive_integer_ldl(triangle, bits)
+    result = {
+        "window_index": str(index), "radius": str(Fraction(index, 4)),
+        "filters": filters, "cells": cells, "margin": str(margin), "bits": bits,
+        "prime_powers": primes, "correction": mode,
+        "projection_error_upper": str(eta.fmpq()), "prime_norm_upper": str(p.fmpq()),
+        "complement_floor_lower": str(d.fmpq()), "positive_pivots": len(replay),
+        "minimum_pivot_lower": str(min(pair[0] for pair in replay)),
+    }
+    if include_matrix:
+        result["lower_triangle_dyadic_numerators"] = triangle
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("index", type=Fraction, help="positive integer or rational n for [-n/4,n/4]")
+    parser.add_argument("--candidate", nargs=4, metavar=("FILTERS", "CELLS", "MARGIN", "BITS"),
+                        help="check a single tuple, e.g. 16 64 1/200 192")
+    parser.add_argument("--correction", choices=("gram", "scalar", "mixed"), default="gram")
+    parser.add_argument("--max-attempts", type=int,
+                        help="stop search after this many tuples (default: continue to acceptance)")
+    parser.add_argument("--certificate", type=Path, help="write full dyadic matrix and replay parameters to a new JSON file")
+    args = parser.parse_args()
+    if args.index <= 0 or (args.max_attempts is not None and args.max_attempts < 1):
+        parser.error("index and attempt budget must be positive")
+    if args.candidate:
+        try:
+            m, n, mu, bits = args.candidate
+            candidate = int(m), int(n), Fraction(mu), int(bits)
+        except (ValueError, ZeroDivisionError):
+            parser.error("invalid candidate tuple")
+        if min(candidate) <= 0 or candidate[3] < 32:
+            parser.error("positive tuple and at least 32 bits are required")
+        sequence = (candidate,)
+    else:
+        # The first published tuple is a cheap starting point before the fair search.
+        sequence = initial_then_fair()
+    for attempt, (m, n, mu, bits) in enumerate(sequence, 1):
+        try:
+            result = certify(args.index, m, n, mu, bits, args.correction, args.certificate is not None)
+        except ArithmeticError as error:
+            if args.candidate or attempt == args.max_attempts:
+                parser.exit(1, f"No certificate after {attempt} attempt(s): {error}\n")
+            continue
+        if args.certificate is not None:
+            with args.certificate.open("x") as output:
+                json.dump(result, output, separators=(",", ":"))
+                output.write("\n")
+            del result["lower_triangle_dyadic_numerators"]
+        print(json.dumps(result, indent=2))
+        return
+
+
+def initial_then_fair():
+    yield 16, 64, Fraction(1, 200), 192
+    yield from tuples()
+
+
+if __name__ == "__main__":
+    main()

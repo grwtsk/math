@@ -1,0 +1,7 @@
+# A bound for the entire residual Gram from individual columns
+
+Local attribution is grwtsk contributors. The declaration is `GRWTSK.NumberTheory.WeilCenteredArithmetic.SchurExhaustion.column_residual_majorant` in [WeilCenteredSchurExhaustion.lean](../WeilCenteredSchurExhaustion.lean), Git blob `89d21ba9cd34a5f7e538137e3ca9cb524eadfc07`. R.A. Jacob Martone, *Exhausting support windows by certified Schur bounds*, December 5, 2026, §7, (7.1)–(7.2), pp. 11–12. The supplied edition has SHA-256 `81e4457a433c64943a13448434ef4fb3723b785a81fa67710c68c30f901240c0`. [Original energy comparison at the base revision](https://github.com/grwtsk/math/blob/6e0aca43c9978a2ecf74d4e095f94b705e22b1f1/GRWTSK/FunctionalAnalysis/EnergySchur.lean) · [Source-specific argument](../WeilCenteredSchurExhaustion.md)
+
+Take the triangle inequality for the sum of the weighted physical error columns. Apply finite Cauchy–Schwarz to the product of the two lists of norms, then square. This bounds the quadratic form on every complex coefficient vector. Vanishing error on a single chosen vector supplies no certificate on its orthogonal directions. The consumer is the full operator error of a trial Schur elimination.
+
+Lean v4.34.1 compilation and module kernel replay against imported dependencies passed. The transitive axiom audit returned only standard Lean axioms. Formal audit results are recorded in the [exact-source verification issue](https://github.com/grwtsk/math/issues/1864). Full-dependency kernel replay and independent mathematical review are `NOT_RUN`.
