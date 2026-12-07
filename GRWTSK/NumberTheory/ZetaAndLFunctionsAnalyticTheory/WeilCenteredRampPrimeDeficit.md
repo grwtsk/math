@@ -23,6 +23,8 @@ This uses unit weight for every prime in a single interval beyond \(N\). Keeping
 \]
 Here \(v\) can be any large real number. In particular the ordinary limit in (1) equals the known rate for \(D_N\) on the selected windows. An independent proof of a zero lower limit for this count deficit on an unbounded sequence would suffice for the original problem. This is a comparison of rates. The separate compact-kernel result gives an additive approximation using **weighted** local primes. [Local prime kernel](WeilCenteredRampLocalPrimeKernel.md)
 
+At \(h=e^{-\sqrt v}\), the centered second moment can be restricted to prime separations larger than \(e^{\sqrt v}\) at subexponential cost. Vaughan's identity and a mean-square estimate also remove the Type I terms from the sharp count after including their continuous contributions. On the zero side only a sparse set with \(\Re\rho>1/2+1/\sqrt v\) can affect its exponential rate. The finite estimates specify which of their windows can satisfy the cutoff selection rule. [Prime pairs and balanced bilinear sum](WeilCenteredPrimeCountPairs.md) · [Unconditional zero-band estimates](WeilCenteredPrimeCountZeroBand.md) · [Finite ordinary-prime bounds](WeilCenteredPrimeCountFiniteWindows.md)
+
 ### Upper bound from the convergent ramp formula
 
 Let \(F(x)=G(x)/x=x^{-1/2}R(\log x)\). The explicit formula for \(R(t)\) contains \(a_\rho e^{z_\rho t}\) per zero, where \(z_\rho=\rho-1/2\) and \(a_\rho=1/[\rho(1-\rho)]\). Its elementary remainder and its first derivative are \(O(e^{-t/2})\) for \(t\ge1\), by the convergent series over trivial zeros. For \(0<\delta\le1/2\), splitting at \(|\Im\rho|=1/\delta\) gives
