@@ -9,6 +9,8 @@ There is an integer \(N\) satisfying
 \]
 For the cutoff parameter \(B=1\), this gives \(1101.812<v<1101.966\), where \(v=\frac32(\log N+\log\log N)\). On its two windows the signed contribution \(C_v(e^{\sqrt v})\) of distant pairs has absolute value below \(1.14e^b\) by an interval sieve. The separate \(7/8\) zero-free input sharpens this to \(e^{0.84b}\) for \(b=v+\log v\) and \(e^{0.811b}\) for \(b=3v/2\). The integer is localized by existence. These finite exponents still allow exponentially large pair errors. [Selection rule and its cofinal use](WeilCenteredRampLargePrimeBand.md) · [Definition of the centered pair sum](WeilCenteredPrimeCountPairs.md#which-prime-pairs-can-carry-an-exponential-second-moment)
 
+For the actual phase-zero lattice sum restricted to interior separations, the signed first moment gives classical upper bounds of \(1.0592e^b\) and \(1.03995e^b\) on the same two windows, respectively. The moving upper separation is retained. [Finite interior estimate](#the-unmodulated-interior-on-the-same-selected-windows)
+
 Every sufficiently late interval \([x,Cx]\) contains a selected integer for some absolute \(C>1\). This spacing follows independently of a pair-sum estimate. [Proof of bounded gaps](#bounded-multiplicative-gaps-between-selected-integers)
 
 ## A downward crossing in a bounded interval
@@ -93,5 +95,63 @@ Integrate \(d(z-\vartheta(z))/\log z\) on \((x,Y]\) by parts. After multiplying 
  |C_v(L)|\le E+\frac{100}{3}(b+1)^4e^{2\sqrt v+3b/4}.                   \tag{3}
 \]
 For the interior term one uses \(\int_t^{t+h}e^{7s/8}ds\le h e^{7(t+h)/8}\). For \(b=v+\log v\) we have \(1108.817<b<1108.970\); for \(b=3v/2\) we have \(1652.718<b<1652.948\). The second term in (3) exceeds \(E\). Bounding their sum by twice the second term gives the exponents \(0.84b\) and \(0.811b\) in the introduction. At either width the normalized continuous background has size comparable to \(e^b\). The cofinal criterion requires estimates with exponent tending to zero. [Sharp pair criterion, equation (1)](WeilCenteredPrimeCountPairs.md#which-prime-pairs-can-carry-an-exponential-second-moment)
+
+## The unmodulated interior on the same selected windows
+
+Use \(a_n=\mathbf1_{\mathbb P}(n)-g_n\), \(g_n=1/\log n\), \(U=Y-x\), and \(\Delta=h\sqrt{x}\,v^{-2}\). Define \(R_{\rm int}\) by integrating the following signed sum with its actual moving upper endpoint:
+\[
+ R_{\rm int}=2\int_v^b\frac{t^2}{h^2x}
+  \sum_{L<d\le U-\Delta}\sum_{x<n\le Y-d}
+  \left[a_na_{n+d}-(\mathfrak S(d)-1)g_ng_{n+d}\right]dt .
+\]
+For the selected \(N\) of (1) and \(B=1\), we obtain
+\[
+ -e^{90}<R_{\rm int}<
+ \begin{cases}
+    1.0592e^b,& b=v+\log v,\\
+    1.03995e^b,& b=3v/2 .
+ \end{cases}                                                               \tag{4}
+\]
+This computation uses the classical explicit prime number theorem and an interval sieve. The coefficients of \(e^b\) in (4) concern these finite windows. [Unmodulated lattice statistic](WeilCenteredPrimePairSingularSeries.md#the-remaining-covariance-of-actual-primes) · [Moving edge](WeilCenteredPrimePairPhases.md#an-upper-band-of-actual-separations)
+
+Write \(q(t)=Q_h(t)e^{-t/2}\), \(q_\ell(t)=-t(hx)^{-1}\sum_{x<n\le Y}a_n\). Monotone quadrature for \(1/\log y\) gives \(|q_\ell-q|\le2/(hx)\). Put \(v_0=1101.812,\ v_1=1101.966,\ h_0=e^{-\sqrt{v_0}},\ K=\sqrt{v_1}-0.8601,\ \eta=e^{-1000}\). In particular \(2/(hx)<\eta\). Yamada's modulus-one bound with denominator \(\log U+0.8601\), together with \(U\ge hx\), gives
+\[
+ -D(t)\le q_\ell(t)\le A,\qquad
+ D(t)=\frac{2e^{h_0}}{1-K/t}-1+\eta,\qquad A=1+10^{-12}.
+\]
+Here the continuous part of \(q\) lies in \([1,e^h]\), as in (2). Throughout the windows \(A<D(t)\le D(v_0)<1.06048\), and \(D\) decreases. [Yamada, Theorem 2](https://arxiv.org/pdf/2312.16090#page=3)
+
+The sign of the first moment improves the upper bound for the square. Let \(F(s)=\operatorname{li}(e^s)-\pi(e^s)\). Johnston and Yang's Corollary 1.3 gives \(s|F(s)|/e^s\le9.59s^{1.515}e^{-0.8274\sqrt{s}}<4.603\cdot10^{-7}\) for \(s\ge v_0\), since the right-hand side is decreasing there. For \(v+h\le w\le b\) we have the exact identity
+\[
+ \int_{e^v}^{e^w}q(\log x)\,dx
+ =\frac1h\left[\int_w^{w+h}(s-h)F(s)ds-\int_v^{v+h}sF(s)ds\right]
+      -\int_{v+h}^{w}F(s)ds .
+\]
+It follows by shifting \(s\) in \(h^{-1}\int_v^w s[F(s+h)-F(s)]ds\). Thus the modulus of this signed integral is at most \(4.603\cdot10^{-7}e^w(2e^{h_0}+1/v_0)\). Replacing \(q\) by \(q_\ell\) costs at most \(2(w-v)/h\). For \(v\le w<v+h\), the interval sieve alone bounds the lattice first moment by \(1.061h e^w\). We obtain, for every \(v\le w\le b\),
+\[
+ \left|\int_{e^v}^{e^w}q_\ell(\log x)\,dx\right|\le\epsilon e^w,
+ \qquad \epsilon=1.1\cdot10^{-6}.
+\]
+The factor \(1/h\) in the two boundary averages cancels against their lengths. [Johnston and Yang, Corollary 1.3, (1.6)](https://arxiv.org/pdf/2204.01980#page=2)
+
+For \(y\in[-D,A]\), \(y^2\le AD-(D-A)y\). Apply this with \(y=q_\ell(\log x)\). Partial summation against the nonnegative decreasing function \(D(\log x)-A\) bounds the magnitude of its signed integral against \(q_\ell(\log x)dx\) by \(\epsilon e^b(D(v_0)-A)\). Also \(D(t)-D(b)=2e^{h_0}K(b-t)/[(b-K)(t-K)]\), and \(\int_v^b(b-t)e^t dt\le e^b\). Consequently
+\[
+ e^{-b}\int_{e^v}^{e^b}q_\ell(\log x)^2dx
+ \le A\left[D(b)(1-e^{v-b})+
+         \frac{2e^{h_0}K}{(b-K)(v_0-K)}\right]+\epsilon(D(v_0)-A).
+                                                                            \tag{5}
+\]
+On the short window use \(1-e^{v-b}=1-1/v\le1-1/v_1\) and \(b>1108.817\). On the full window use \(1-e^{v-b}\le1\) and \(b>1652.718\). Substitution bounds (5) by \(1.059172\) and \(1.039949\), respectively.
+
+For the conversion to the literal interior, expanding the square in (5) before normalization gives every lattice pair of \(a_n\)'s. The absolute cost of removing \(|n-m|\le L\) is bounded by \((4L+2)b^2e^h h^{-1}[2+2(b+h-v)]\). This is the proof of (2) with at most two units of total variation per integer.
+
+For the model correction, put \(f(r)=\prod_{p\mid r}(p-2)^{-1}\) on odd squarefree \(r\), including \(f(1)=1\), and zero elsewhere. The divisor expansion gives \(\mathfrak S(2j)=2C_2\sum_{r\mid j}f(r)\), \(C_2\sum_r f(r)/r=1\), and \(f(r)\le3\tau(r)/(2r)\). For \(s\ge2,\ Q=s/2\), rounding the floors in the divisor expansion gives
+\[
+ 0\le s-\sum_{d\le s}\mathfrak S(d)
+ \le 3(1+\log Q)^2+6(2+\log Q).
+\]
+Indeed \(\sum_{r\le Q}\tau(r)/r\le(1+\log Q)^2\) by summing over factorizations, while \(\sum_{r>Q}\tau(r)/r^2\le2(2+\log Q)/Q\) by partial summation of \(\sum_{r\le y}\tau(r)\le y(1+\log y)\). Including the integer rounding at both endpoints, every partial sum of \(\mathfrak S(d)-1\) on \(L<d\le s\le U\) has modulus at most \(33(1+\log(2+U))^2\). The lattice weight \(\sum_{x<n\le Y-d}g_ng_{n+d}\) is decreasing in \(d\) and at most \((U+1)/t^2\). Partial summation up to the full endpoint \(U\) therefore costs at most \(198(b-v)(b+1)^2/h\) for the integrated model term, using \(U+1\le3hx,\ 2+U\le x\). [Singular series and the strict lower boundary](WeilCenteredPrimePairSingularSeries.md#keeping-the-strict-lower-cutoff)
+
+Finally, remove the upper edge \(U-\Delta<d\le U\) from the centered, model-corrected sum. Its cost is at most \(45/v\). In fact \(\Delta>1\) here and there are at most \((1+\Delta)^2\le4\Delta^2\) ordered choices with \(d>0\). Each coefficient has magnitude at most \(5\), since \(\mathfrak S(d)\le3(1+\log d)^2\) by the same divisor bound. Doubling for the two orientations gives \(40\int_v^b t^2 v^{-4}\,dt\le45/v\). With \(b<1652.948\), \(1/h\le e^{\sqrt{v_1}}\), the three absolute costs sum to less than \(e^{90}\). Thus \(R_{\rm int}\) differs from the nonnegative lattice square in (5) before normalization by less than \(e^{90}\). This proves both sides of (4).
 
 The numerical inequalities in this argument use outward-rounded bounds. The prime and zero certificates invoked here are published inputs. The selected integer and its centered sum have no enumerated numerical value in this argument. Fresh Lean verification and independent human review of these deductions are NOT_RUN.
