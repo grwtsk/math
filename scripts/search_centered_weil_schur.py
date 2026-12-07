@@ -1,14 +1,15 @@
 """Generate whole-window Schur certificates for the full centered Riemann Weil form.
 
 Local attribution is grwtsk contributors. Uses python-flint 0.9.0. Each accepted
-tuple certifies every complex test on [-n/4,n/4]. The proof and the dependency
+tuple certifies its stated lower bound for every complex test on [-n/4,n/4].
+The default search seeks strict positivity. The proof and the dependency
 of all-window search termination are in WeilCenteredSchurExhaustion.md.
 """
 
 import argparse
 from fractions import Fraction
 from itertools import count
-from math import isqrt
+from math import ceil, isqrt
 import json
 from pathlib import Path
 
@@ -163,14 +164,28 @@ def corrected_gate(index, filters, cells, margin, mode):
     return gate.tolist(), [q for q, _, _ in terms], eta, p, d
 
 
-def tuples():
-    """Dovetail powers of two in all four parameters, including arithmetic precision."""
+def tuples(floor=None):
+    """Dovetail discretization and precision, shrinking a free positive target."""
     for level in count():
         for mesh in range(level+1):
             for rates in range(level-mesh+1):
                 for precision in range(level-mesh-rates+1):
                     shrink = level-mesh-rates-precision
-                    yield 2**rates, 2**mesh, Fraction(1, 2**(shrink+1)), 64*2**precision
+                    if floor is not None and shrink:
+                        continue
+                    margin = Fraction(1, 2**(shrink+1)) if floor is None else floor
+                    yield 2**rates, 2**mesh, margin, 64*2**precision
+
+
+def comparison_tuples(index):
+    """One filter, unit-or-finer mesh, and a proved radius-dependent deficit."""
+    radius = Fraction(index, 4)
+    cells = ceil(2 * radius)
+    with ctx.workprec(max(64, radius.numerator.bit_length() + 8)):
+        exp_upper = int(ball(radius).exp().upper().ceil().unique_fmpz())
+    floor = Fraction(-64 * exp_upper)
+    for level in count():
+        yield 1, cells, floor, 64 * 2**level
 
 
 def certify(index, filters, cells, margin, bits, mode, include_matrix=False):
@@ -181,6 +196,7 @@ def certify(index, filters, cells, margin, bits, mode, include_matrix=False):
     result = {
         "window_index": str(index), "radius": str(Fraction(index, 4)),
         "filters": filters, "cells": cells, "margin": str(margin), "bits": bits,
+        "certifies_nonnegativity": margin >= 0,
         "prime_powers": primes, "correction": mode,
         "projection_error_upper": str(eta.fmpq()), "prime_norm_upper": str(p.fmpq()),
         "complement_floor_lower": str(d.fmpq()), "positive_pivots": len(replay),
@@ -191,33 +207,64 @@ def certify(index, filters, cells, margin, bits, mode, include_matrix=False):
     return result
 
 
+class RationalArgumentParser(argparse.ArgumentParser):
+    def _parse_optional(self, arg_string):
+        # argparse treats a negative fraction such as -1/3 as an option name.
+        if arg_string.startswith("-") and "/" in arg_string:
+            try:
+                Fraction(arg_string)
+            except (ValueError, ZeroDivisionError):
+                pass
+            else:
+                return None
+        return super()._parse_optional(arg_string)
+
+
+def rational(value):
+    try:
+        return Fraction(value)
+    except (ValueError, ZeroDivisionError) as error:
+        raise argparse.ArgumentTypeError("expected a rational number") from error
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("index", type=Fraction, help="positive integer or rational n for [-n/4,n/4]")
-    parser.add_argument("--candidate", nargs=4, metavar=("FILTERS", "CELLS", "MARGIN", "BITS"),
+    parser = RationalArgumentParser(description=__doc__)
+    parser.add_argument("index", type=rational, help="positive integer or rational n for [-n/4,n/4]")
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument("--candidate", nargs=4, metavar=("FILTERS", "CELLS", "MARGIN", "BITS"),
                         help="check a single tuple, e.g. 16 64 1/200 192")
-    parser.add_argument("--correction", choices=("gram", "scalar", "mixed"), default="gram")
+    target.add_argument("--floor", type=rational, metavar="Q",
+                        help="search a fixed rational lower bound; use --floor=-1 for a deficit")
+    target.add_argument("--comparison", action="store_true",
+                        help="certify the explicit radius-dependent negative floor with the scalar gate")
+    parser.add_argument("--correction", choices=("gram", "scalar", "mixed"),
+                        help="residual correction (default: gram, or scalar with --comparison)")
     parser.add_argument("--max-attempts", type=int,
                         help="stop search after this many tuples (default: continue to acceptance)")
     parser.add_argument("--certificate", type=Path, help="write full dyadic matrix and replay parameters to a new JSON file")
     args = parser.parse_args()
     if args.index <= 0 or (args.max_attempts is not None and args.max_attempts < 1):
         parser.error("index and attempt budget must be positive")
+    if args.comparison and args.correction not in (None, "scalar"):
+        parser.error("--comparison uses the scalar correction")
+    mode = args.correction or ("scalar" if args.comparison else "gram")
     if args.candidate:
         try:
             m, n, mu, bits = args.candidate
             candidate = int(m), int(n), Fraction(mu), int(bits)
         except (ValueError, ZeroDivisionError):
             parser.error("invalid candidate tuple")
-        if min(candidate) <= 0 or candidate[3] < 32:
-            parser.error("positive tuple and at least 32 bits are required")
+        if min(candidate[:2]) <= 0 or candidate[3] < 32:
+            parser.error("positive filter and cell counts and at least 32 bits are required")
         sequence = (candidate,)
+    elif args.comparison:
+        sequence = comparison_tuples(args.index)
     else:
         # The first published tuple is a cheap starting point before the fair search.
-        sequence = initial_then_fair()
+        sequence = initial_then_fair(args.floor)
     for attempt, (m, n, mu, bits) in enumerate(sequence, 1):
         try:
-            result = certify(args.index, m, n, mu, bits, args.correction, args.certificate is not None)
+            result = certify(args.index, m, n, mu, bits, mode, args.certificate is not None)
         except ArithmeticError as error:
             if args.candidate or attempt == args.max_attempts:
                 parser.exit(1, f"No certificate after {attempt} attempt(s): {error}\n")
@@ -231,9 +278,9 @@ def main():
         return
 
 
-def initial_then_fair():
-    yield 16, 64, Fraction(1, 200), 192
-    yield from tuples()
+def initial_then_fair(floor=None):
+    yield 16, 64, Fraction(1, 200) if floor is None else floor, 192
+    yield from tuples(floor)
 
 
 if __name__ == "__main__":

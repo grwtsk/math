@@ -1,0 +1,7 @@
+# A signed scalar Schur gate with unit mass to spare
+
+Local attribution is grwtsk contributors. The declaration `GRWTSK.NumberTheory.WeilCenteredArithmetic.SchurTranslates.scalar_comparison_margin` is in [WeilCenteredSchurTranslates.lean](../WeilCenteredSchurTranslates.lean), Git blob `22fa13b27e2e56e85eb4401eaa20b10b1bf8a7ae`. Its source comparison is R.A. Jacob Martone, *Exhausting support windows by certified Schur bounds*, 5 December 2026, §6.2, equations (6.3)–(6.5), pp. 9–10, supplied edition SHA-256 `81e4457a433c64943a13448434ef4fb3723b785a81fa67710c68c30f901240c0`. This is a local consequence of the displayed normalization or gate. [Bounded approximants and gate](../WeilCenteredSchurExhaustion.md) · [Translated-pairing argument](../WeilCenteredSchurSemibounded.md)
+
+For nonnegative prime and compact bounds p,v and budget D≥1+|α|+2p+v+η, the complementary denominator d=α−p−η+D exceeds p. Hence p²/d≤p, and subtracting the mixed and projection costs leaves at least one unit of mass in the scalar comparison. The one-filter construction supplies the analytic bounds used in this lemma. Its certified physical lower margin is −D.
+
+The declaration compiled with Lean v4.34.1 and mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`. The module passed kernel replay from its imported environment. Its transitive axiom audit reported `propext`, `Classical.choice` and `Quot.sound`. Fresh replay of the entire dependency closure and independent human review are `NOT_RUN`. [Exact-source verification](https://github.com/grwtsk/math/issues/1864)
