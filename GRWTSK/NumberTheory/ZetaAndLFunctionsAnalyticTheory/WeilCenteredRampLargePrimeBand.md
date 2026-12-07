@@ -30,6 +30,8 @@ In particular, with \(\Theta=\sup_\rho|\Re\rho-1/2|\) for the actual nontrivial 
 \]
 Thus an independently established subexponential upper bound for the positive deficiency of these weighted large primes on a subsequence would suffice for RH. Equation (1) is an arithmetic approximation independent of the geometric ramp bound. The sign oscillation above selects cutoffs, whereas the lower bound on the remaining prime sum is open. [Positive ramp mass](WeilCenteredRampPositiveMass.md) · [Intermediate ordinates of the ramp](WeilCenteredRampIntermediateBand.md)
 
+The same exponential rates admit a test using the **number** of ordinary primes in \((x,xe^h]\), even for \(h=e^{-\sqrt v}\). A compact positive kernel also gives an additive approximation to \(D_N\) in terms of a weighted sum of nearby ordinary primes. Both comparisons retain the need for a lower estimate on the prime counts or weights. [Ordinary prime-count criterion](WeilCenteredRampPrimeDeficit.md) · [Local weighted prime sum](WeilCenteredRampLocalPrimeKernel.md)
+
 ## The integer and prime contributions
 
 The divisor identity \(\sum_{m\mid n}\Lambda(m)=\log n\) gives \(\sum_{m\le x}\Lambda(m)\lfloor x/m\rfloor=\log(\lfloor x\rfloor!)\). Stirling's estimate, uniformly for real \(x\ge2\), therefore gives

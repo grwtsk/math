@@ -7,6 +7,8 @@ prime ramp R over [v, 3v/2]. The test below proves the numerical inequalities
 in the finite-height estimate. The zero-count bound proves 2P(v)/v < 0.01
 for 16 <= v <= 30. Zero densities and a Gaussian mean square extend the
 bound to 2P(v)/v < 0.009982862 throughout [12.5, 58.125].
+The 27-fold local prime kernel gives 2P(v)/v < 0.01 throughout [12.5, 66.5]
+by equation (3) of WeilCenteredRampLocalPrimeKernel.md.
 On [77,80] the critical-strip calculation bounds both the full intermediate
 sum's positive mass and P(v) by 607056. A sharper calculation uses the 7/8 zero-free strip
 (OAI.NumberTheory.DirichletL.Nonvanishing, upstream revision
@@ -131,6 +133,37 @@ def tail_mass():
     # retaining the lower-end subtraction -2 N(H)/H^2.
     c = arb("0.10076") + arb("0.24460") / h.log()
     return ((h / (2 * arb.pi())).log() + 1) / (arb.pi() * h) + (4 * zero_count_error(h) + c) / h**2
+
+
+def verify_local_prime_kernel(mass, slope, intercept):
+    """Check the two endpoint gates in WeilCenteredRampLocalPrimeKernel (3)."""
+    n = 27
+    a = arb(3) / HEIGHT
+    s = a / 2
+    s_coth_s = s * s.cosh() / s.sinh()
+    multiplier = arb("0.334")
+    # M(z)=sinh(a*z)/(a*z*m), m=sinh(s)/s. Above H, |a*z|>=3
+    # and |sinh(a*z)|<=cosh(s), so |M(z)|<=s*coth(s)/3.
+    require(s_coth_s / 3 < multiplier, "high-zero multiplier of the local kernel")
+    # Below H the verified zeros are on the line, and a*H=3<pi.
+    # Hence 0 <= M(i*gamma)^n <= 1. The original head estimate before
+    # linearizing its square root is increasing in each cosine coefficient.
+    require(3 < arb.pi(), "positive sinc on the verified head")
+    # The positive charge in (2) costs at most 2*n*k*exp(3*v/4)
+    # after time integration, with k=2(s*coth(s)-1) <= a^2/6.
+    charge = 2 * (s_coth_s - 1)
+    require(0 < charge < a**2 / 6, "local kernel charge")
+    growing = mass * multiplier**n + n * a**2 / 3
+    print("High-zero multiplier upper bound for the local kernel:", (s_coth_s / 3).str(16))
+    # The reflected high-zero integral costs W*multiplier^n*exp(3*v/4).
+    # Discarding the nonnegative prime-power sum gives (3). After division
+    # by v, every nonconstant term is a positive multiple of exp(c*v)/v,
+    # which is convex on v>0. The two endpoint values bound the whole window.
+    for v, cap in ((arb(25) / 2, "0.009943396"), (arb(133) / 2, "0.009539536")):
+        head_and_error = 2 * intercept + 4 * (2 * arb.pi()).log() * (-v / 2).exp()
+        bound = 2 * slope + (head_and_error + 2 * (3 * v / 4).exp() * growing) / v
+        require(bound < arb(cap) < arb("0.01"), "local prime kernel endpoint")
+        print(f"Local prime kernel majorant at v={v.str(3)}: {bound.str(16)}")
 
 
 def kln_tail_mass(sigma, a, b):
@@ -310,6 +343,7 @@ def main():
     print(f"Verified-head slope {slope.str(16)} and intercept {intercept.str(16)}")
     print(f"Tail mass upper bound {mass.str(16)}")
     print(f"Upper bound for 2P(v)/v on [16, 30]: {average.str(16)}")
+    verify_local_prime_kernel(mass_bound, slope_bound, intercept_bound)
     verify_kln_low_height_input()
     endpoints = density_refined_bounds(mass, slope_bound, intercept_bound)
     require(all(x < arb("0.009982862") for x in endpoints), "density-refined normalized mass")
