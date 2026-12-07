@@ -66,4 +66,6 @@ If the desired subexponential deficits exist at radii \(A_j\to\infty\), take int
 \]
 The reverse inequality follows from \(d(n)\le D_n\); adding a fixed constant to a nonnegative deficit changes its logarithm by a bounded amount. The liminf is zero exactly when the sparse-window RH criterion applies. The proof computes a certificate close to the unknown physical deficit at a slightly larger radius. It supplies no sign or subexponential growth estimate for the retained eigenvalues. [Sparse-window implication](WeilCenteredSchurSemibounded.md) · [Necessary filter growth from the essential spectrum](WeilCenteredFilterEssentialEdge.md)
 
+An equivalent zero-rate test uses a finite set of signed prime-discrepancy readings with a slowly growing frequency cutoff at each integer radius. Its two-packet lower-growth argument detects an off-line zero even if the tested radii are arbitrarily sparse. [Displacement samples and their exact rate](WeilCenteredSparseFrequencyProbes.md)
+
 The multiplier inequalities in the companion Lean module are distinct from the analytical support, Plancherel and matrix arguments in this note. End-to-end Lean verification of (1) and independent external mathematical review are `NOT_RUN`.

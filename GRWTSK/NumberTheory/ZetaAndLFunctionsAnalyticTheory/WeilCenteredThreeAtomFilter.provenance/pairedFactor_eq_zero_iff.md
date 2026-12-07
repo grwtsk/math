@@ -1,0 +1,9 @@
+# The exact two-line zero set
+
+Declaration `GRWTSK.NumberTheory.WeilCenteredArithmetic.ThreeAtomFilter.pairedFactor_eq_zero_iff`. [Canonical Lean source](../WeilCenteredThreeAtomFilter.lean)
+
+For \(0<c<1\), \(h>0\), the normalized paired factor at \(z=x+iy\) vanishes exactly when \(x=d\) or \(x=-d\), together with \(\cos(hy)=-c\). The denominator is nonzero. Apply the single-bracket theorem to each translated argument. Their imaginary parts both equal \(hy\), and their real parts vanish precisely on the two stated lines. The equivalence includes \(d=0\), when the lines coincide. The sign-independent cosine equation supplies the conjugate partners. In the source application this excludes an unwanted quartet while automatically preserving a target at a different absolute real part. Ordinates with another cosine reading survive even on the same line.
+
+This is an original local derivation by grwtsk contributors, in the section “Isolating a quartet without a separation assumption on all zeros” of *Detecting the sparse Schur deficit with slowly growing frequency cutoffs*. The source uses Ingham’s density bound separately to sum the support radii of the infinite convolution. This declaration concerns one factor or its choice of step. [Analytical source](../WeilCenteredSparseFrequencyProbes.md#isolating-a-quartet-without-a-separation-assumption-on-all-zeros)
+
+Lean source blob `96fa435f44920f5eb1735409328d15dc1c0e9764`, SHA-256 `8117923012d94f8f09a23d088af8b40a0a3d361ff4ed96b8445bf6930563be8c`. At Lean v4.34.1 and Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`, the target build and fresh module kernel replay against existing imports passed. The transitive axiom audit returned `propext`, `Classical.choice` and `Quot.sound`. Fresh replay of all imports, a Lean proof of the full sparse detection theorem and independent external review are `NOT_RUN`.

@@ -1,0 +1,9 @@
+# The normalized transform of the paired brackets
+
+Declaration `GRWTSK.NumberTheory.WeilCenteredArithmetic.ThreeAtomFilter.pairedFactor`. [Canonical Lean source](../WeilCenteredThreeAtomFilter.lean)
+
+The defined complex function is the product of the brackets centered at \(d\) and \(-d\), divided by \((c+\cosh(hd))^2\). Each bracket is the exponential reading of the three atoms at \(-h,0,h\), and has value \(c+\cosh(hd)\) at zero. For \(c>0\) this normalizer is positive. The product describes two independently tilted, reflected factors in the convolution of the compact isolating measure. Individual factors can be asymmetric when \(d\ne0\). Their product is even by exchange. The definition accepts all real parameters, with the normalizer condition enforced in the mass and zero-set theorems.
+
+This is an original local derivation by grwtsk contributors, in the section “Isolating a quartet without a separation assumption on all zeros” of *Detecting the sparse Schur deficit with slowly growing frequency cutoffs*. The source uses Ingham’s density bound separately to sum the support radii of the infinite convolution. This declaration concerns one factor or its choice of step. [Analytical source](../WeilCenteredSparseFrequencyProbes.md#isolating-a-quartet-without-a-separation-assumption-on-all-zeros)
+
+Lean source blob `96fa435f44920f5eb1735409328d15dc1c0e9764`, SHA-256 `8117923012d94f8f09a23d088af8b40a0a3d361ff4ed96b8445bf6930563be8c`. At Lean v4.34.1 and Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`, the target build and fresh module kernel replay against existing imports passed. The transitive axiom audit returned `propext`, `Classical.choice` and `Quot.sound`. Fresh replay of all imports, a Lean proof of the full sparse detection theorem and independent external review are `NOT_RUN`.

@@ -105,3 +105,29 @@ At large \(|t|\), partial summation of the unsigned weights gives \(\sum_{n\le X
 The full-form estimate \(d(A)=o(e^A)\) would follow, for example, from a uniform upper bound \(D_X(t)\le a(t)+o(e^A)\) on this remaining band for the actual prime sums. An integrated estimate on the allowed \(|F|^2\) suffices as well. Recurrence of the individual prime phases yields no bound on the height of the first relevant alignment. A scalar untwisted ramp bound on special intervals from the pre-Landau arithmetic input does not control these twists. Thus (1) proves the leading-constant improvement for the full space, with a smaller-order loss proved on the derivative-controlled families. A smaller-order estimate for the entire middle band remains open in this argument. [Zhu, *Weil positivity in compact windows*, v2, Lemma 3.2 and Theorem 1.4](https://arxiv.org/html/2608.24827v2) · [Arithmetic source of the untwisted bound](AlpogeWindowSourceTransport.md)
 
 The whole-vector step from the measured odd residual and complementary pole positivity to the lower bound has a native Lean proof. Its module build, kernel replay against existing imports and declaration-level axiom audits passed. The arithmetic PNT and weighted-shift identifications in (1)–(5) have written proofs here. Lean verification of the full arithmetic estimates and independent human review are `NOT_RUN`. [Native pole residual](WeilCenteredPhysicalPoleResidual.lean) · [Exact formal scope and checks](WeilCenteredPhysicalPoleResidual.provenance/centered_pole_prime_floor.md)
+
+## An integrated cutoff for every supported test
+
+Let \(m_A(t)=a(t)+(1/4+t^2)^{-1}-D_{e^{2A}}(t)\) be the symbol in (5), and put \(dm(t)=dt/(2\pi)\). For all sufficiently large \(A\) there are \(r=r_A>0\) and \(T=T_A\) with \(\log T=(1+o(1))e^A\) such that every smooth complex test supported in \(I_A\) satisfies
+\[
+ Q(f)\ \ge\ \int_{|t|\le T}m_A(t)\,\operatorname{sinc}^2(rt)
+                       |F(t)|^2\,dm(t)-C(1+A)e^{-A} E(f).                 \tag{6}
+\]
+Here \(\operatorname{sinc}(x)=\sin(x)/x\), with value one at zero. The coefficient one in \(\log T\) uses the lower bound for the *compressed* signed perturbation in (4). The pointwise symbol estimate above uses coefficient four.
+
+Write \(Y(f)=\langle(R-P)f,f\rangle\) for the signed pole and prime terms of the physical form. Their value on a compact test is independent of the choice of a containing window, since each term depends on its autocorrelation. Take \(A'=A+(1+A)^{-1}\). By (4) we can take \(B=e^{A'}(1+C_0 e^{-c_0\sqrt{A'}})\) with fixed positive constants so that \(Y(w)\ge-B E(w)\) for every \(w\) supported in \(I_{A'}\) for all large \(A\). Choose a fixed \(C_1\) large enough that \(a(t)\ge B\) whenever \(|t|\ge U=\exp(B+C_1)\), by the displayed digamma asymptotic. Set
+\[
+               r=\frac1{(1+B)U},\qquad T=\frac{e^A}{r}.
+\]
+Then \(r<(1+A)^{-1}\), and \(\log T=B+C_1+A+\log(1+B)=(1+o(1))e^A\).
+
+Let \(T_u f(x)=f(x-u)\), let \(u,v\) be independent and uniform on \([-r,r]\), and set \(g=\mathbb E_u T_u f\). This is smooth and supported in \(I_{A+r}\), with \(\widehat g(t)=\operatorname{sinc}(rt)F(t)\). All translates and differences used below are supported in \(I_{A'}\). Expand the bounded Hermitian form there and use translation invariance of each individual diagonal to obtain
+\[
+ Y(f)-Y(g)=\tfrac12\mathbb E_{u,v}Y(T_u f-T_v f)
+       \ge -B\int (1-\operatorname{sinc}^2(rt))|F(t)|^2\,dm(t).
+\]
+Adding the exact difference of the archimedean multipliers gives the same inequality for \(Q(f)-Q(g)\) with integrand \((a(t)-B)(1-\operatorname{sinc}^2(rt))|F(t)|^2\). This integrand is nonnegative for \(|t|\ge U\). For \(|t|\le U\), the bound \(1-\operatorname{sinc}^2(rt)=\mathbb E[1-\cos(t(u-v))]\le r^2 t^2/3\) follows from \(\mathbb E(u-v)^2=2r^2/3\). Since \(a(t)\ge a(0)\), the total loss is at most \((B+|a(0)|)E(f)/(3(1+B)^2)=O(e^{-A})E(f)\).
+
+Apply (5) to \(g\) on its actual support \(I_{A+r}\). The interval \((e^{2A},e^{2(A+r)}]\) has length \(O(r e^{2A})<1\) for all sufficiently large \(A\), so it contains at most one integer. A new prime weight costs at most \(O((1+A)e^{-A})\), and the added continuous integral costs at most \(O(r e^A)\). Hence \(\sup_t|m_{A+r}(t)-m_A(t)|=O((1+A)e^{-A})\), uniformly even when a prime power crosses the boundary. Replacing the symbol in the full integral costs this bound times \(E(f)\). Finally \(m_A(t)\ge -C e^A\) for every \(t\), by the digamma floor, Chebyshev's bound for the unsigned prime weights, and the absolute integral in \(D_{e^{2A}}\). On \(|t|>T\) the factor \(\operatorname{sinc}^2(rt)\le (rT)^{-2}=e^{-2A}\) makes the omitted negative contribution at most \(Ce^{-A}E(f)\). These estimates prove (6).
+
+Consequently an integrated lower bound \(-D_j E(f)\) for the right-hand integral in (6) on any cofinal sequence \(A_j\) gives \(d(A_j)\le D_j+C(1+A_j)e^{-A_j}\). A subexponential sequence of such nonnegative deficits suffices for RH by the sparse-radius criterion. The remaining arithmetic input concerns the displayed integral for every supported test. Equation (6) permits negative values of the symbol at individual frequencies and makes no pointwise sign claim beyond \(T\). The cutoff and the prime-window comparison in this section have a written analytical proof. Lean verification and independent external review of (6) are `NOT_RUN`. [Sparse-radius criterion, (8)–(9)](WeilCenteredSchurSemibounded.md)
