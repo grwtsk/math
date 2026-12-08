@@ -14,6 +14,10 @@ The coefficient semiring `R` is commutative. The complex case is obtained by tak
 The character parameter is a unit `z : Rˣ`, which supplies the inverse required by negative
 integer powers. No unit-circle hypothesis is needed for these finite algebraic identities.
 
+For the specialization to the valued field $\mathbb Q_p$, the valuation kernel
+is $\mathbb Z_p^\times$. Evaluation at $p$ then classifies unramified characters
+and recovers Dirichlet prime-power coefficients. [Local calculation and Lean evidence](PadicUnramifiedCharacter.md)
+
 ## Primary argument
 
 For finitely supported `f,g : ℤ →₀ R`, convolution is defined independently by

@@ -41,7 +41,7 @@ theorem walkWeight_eq_pow (T : Matrix V V ℂ) (n : ℕ) :
   induction n with
   | zero =>
       intro i j
-      simp [walkWeight]
+      simp [walkWeight, Matrix.one_apply]
   | succ n ih =>
       intro i j
       calc
