@@ -13,6 +13,8 @@ For the actual phase-zero lattice sum restricted to interior separations, the si
 
 Every sufficiently late interval \([x,Cx]\) contains a selected integer for some absolute \(C>1\). This spacing follows independently of a pair-sum estimate. [Proof of bounded gaps](#bounded-multiplicative-gaps-between-selected-integers)
 
+A second selected cutoff with \(33199<v<33208\) has ordinary prime pairs surviving the simultaneous lower, upper and rotation cuts on both windows. [Finite retained pair mass and centered upper bound](WeilCenteredSelectedRetainedPrimeWindow.md)
+
 ## A downward crossing in a bounded interval
 
 Platt and Trudgian prove \(\vartheta(x_+)>x_+\) at a point with \(727.951332642\le\log x_+\le727.951332668\). An upward jump at a prime can skip the entire selection band in (1). We produce a later point of the opposite sign. [Platt and Trudgian, *On the first sign change of* \(\theta(x)-x\), Theorem 2](https://arxiv.org/pdf/1407.1914#page=2)
