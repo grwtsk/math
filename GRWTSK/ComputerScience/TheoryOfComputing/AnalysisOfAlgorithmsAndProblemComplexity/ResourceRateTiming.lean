@@ -191,4 +191,141 @@ theorem speedup_witness_of_endpoints (whole rival lower upper numerator denomina
   Nat.le_trans (Nat.mul_le_mul_left _ rivalUpper)
     (Nat.le_trans witness (Nat.mul_le_mul_left _ wholeLower))
 
+/-! ## Paired timing intervals
+
+A single trace supplies a lower bound `lower` on original elapsed time and
+an upper bound `saving` on the absolute saving available to a rival.
+For a fixed remainder, the saving may be the sum of several disjoint timed
+regions the rival can eliminate. Time shared by nested regions must be charged
+only once. More generally, `component_saving` admits drift and a replacement
+floor. Each pair retains the association of its endpoints.
+
+Within one pair the worst ratio is attained in the interval relaxation at
+`(lower, lower - saving)`. Increasing the original time by one tick while
+holding the allowed saving fixed also increases the least rival time by one
+tick. Hence a proposed ratio at least one bounds all outcomes precisely when
+it passes the cross-product comparison at that endpoint. Take the conjunction
+over the finite family. The sharp uniform ceiling is the largest paired ratio
+for a nonempty family of positive remainders. The hypotheses apply to the
+named trace or an execution known independently to lie in one of its intervals.
+Repeated observations alone supply no coverage guarantee for future runs.
+-/
+
+structure TimingInterval where
+  lower : Nat
+  saving : Nat
+
+/-- Check a rational ceiling simultaneously on the paired endpoints.
+The interpretation as a speedup requires a positive denominator, a proposed
+ratio at least one, and a positive remaining duration in each interval. -/
+def pairedCeiling (rows : List TimingInterval) (numerator denominator : Nat) : Bool :=
+  rows.all fun r => decide (r.lower * denominator ≤ (r.lower - r.saving) * numerator)
+
+/-- Necessary and sufficient for the ceiling to cover every compatible
+original/rival pair in every interval. The reverse implication tests each
+attainable endpoint in the relaxation. -/
+theorem pairedCeiling_iff (rows : List TimingInterval) (n d : Nat)
+    (_denominator : 0 < d) (speedup : d ≤ n)
+    (valid : ∀ r ∈ rows, r.saving < r.lower) :
+    pairedCeiling rows n d = true ↔
+      ∀ r ∈ rows, ∀ original rival : Nat,
+        r.lower ≤ original → original ≤ rival + r.saving → original * d ≤ rival * n := by
+  simp only [pairedCeiling, List.all_eq_true, decide_eq_true_eq]
+  constructor
+  · intro cert r member original rival lower saving
+    have fits := valid r member
+    have split : original = r.lower + (original - r.lower) := by omega
+    have residual : r.lower - r.saving + (original - r.lower) ≤ rival := by omega
+    calc
+      original * d = r.lower * d + (original - r.lower) * d := by
+        conv => lhs; rw [split, Nat.add_mul]
+      _ ≤ (r.lower - r.saving) * n + (original - r.lower) * n :=
+        Nat.add_le_add (cert r member) (Nat.mul_le_mul_left _ speedup)
+      _ = (r.lower - r.saving + (original - r.lower)) * n := (Nat.add_mul ..).symm
+      _ ≤ rival * n := Nat.mul_le_mul_right _ residual
+  · intro cover r member
+    have fits := valid r member
+    exact cover r member r.lower (r.lower - r.saving) (Nat.le_refl _) (by omega)
+
+/-- The pooled rectangle discards the correlation of the two endpoints.
+Its ceiling is always accepted on the original pairs. -/
+theorem pairedCeiling_of_pooled (rows : List TimingInterval) (lower upperSaving : Nat)
+    (fits : upperSaving < lower)
+    (covers : ∀ r ∈ rows, lower ≤ r.lower ∧ r.saving ≤ upperSaving) :
+    pairedCeiling rows lower (lower - upperSaving) = true := by
+  simp only [pairedCeiling, List.all_eq_true, decide_eq_true_eq]
+  intro r member
+  obtain ⟨whole, saving⟩ := covers r member
+  exact speedup_bound_of_saving r.lower (r.lower - r.saving) lower upperSaving
+    whole (by omega) fits
+
+/-- Least uniform numerator for a specified reporting denominator. `Demand.ticks`
+rounds each positive-remainder fraction upward before taking the maximum.
+A zero remainder is outside the domain of the minimality theorem. -/
+def leastPairedNumerator (denominator : Nat) : List TimingInterval → Nat
+  | [] => 0
+  | r :: rows =>
+    let top := if h : r.saving < r.lower then
+      (Demand.mk (r.lower * denominator) (r.lower - r.saving) (by omega)).ticks
+      else 0
+    max top (leastPairedNumerator denominator rows)
+
+theorem leastPairedNumerator_le_iff (rows : List TimingInterval) (n d : Nat)
+    (valid : ∀ r ∈ rows, r.saving < r.lower) :
+    leastPairedNumerator d rows ≤ n ↔ pairedCeiling rows n d = true := by
+  induction rows with
+  | nil => simp [leastPairedNumerator, pairedCeiling]
+  | cons r rows ih =>
+    have pos := valid r (by simp)
+    have tail := ih (fun s hs => valid s (by simp [hs]))
+    simp [leastPairedNumerator, pos, Nat.max_le, Demand.ticks_le_iff, tail,
+          pairedCeiling, Nat.mul_comm n (r.lower - r.saving)]
+
+/-- One endpoint exceeding a proposed rational ceiling rules that ceiling out
+for the family. All arithmetic uses exact cross-products. -/
+theorem pairedCeiling_sharp (rows : List TimingInterval) (r : TimingInterval)
+    (member : r ∈ rows) (n d : Nat)
+    (tooSmall : (r.lower - r.saving) * n < r.lower * d) :
+    pairedCeiling rows n d = false := by
+  cases h : pairedCeiling rows n d with
+  | false => rfl
+  | true =>
+    have allRows := List.all_eq_true.mp h
+    exact False.elim ((Nat.not_le_of_gt tooSmall) (of_decide_eq_true (allRows r member)))
+
+/-- The old method combines a duration and saving that occur in different
+trials. The factor-two ceiling covers both actual trials. Pooling gives 10/(10-8). -/
+example : pairedCeiling [⟨10, 5⟩, ⟨20, 8⟩] 2 1 = true ∧
+    pairedCeiling [⟨10, 8⟩] 2 1 = false := by decide
+
+/-- The two 8,192-update projection traces in scaffold commit `c3440a2`,
+`verification/m5-accelerate/measurements.json`: integer nanoseconds for whole
+time and the disjoint projection calls. At six decimal places, keeping the
+pairs improves the old pooled 1.088613 ceiling to 1.087795. -/
+example :
+    leastPairedNumerator 1000000 [⟨11963232041, 965542049⟩, ⟨12385442167, 973802151⟩]
+      = 1087795 ∧
+    leastPairedNumerator 1000000 [⟨11963232041, 973802151⟩] = 1088613 := by decide
+
+/-- Return the least six-decimal numerators for two disjoint components,
+separately and jointly. Each triple gives whole time and the two exclusive
+component times from that same trace. -/
+private def profileCaps (rows : List (Nat × Nat × Nat)) : Nat × Nat × Nat :=
+  let cap (selected : Nat → Nat → Nat) := leastPairedNumerator 1000000
+    (rows.map fun (whole, a, p) => ⟨whole, selected a p⟩)
+  (cap (fun a _ => a), cap (fun _ p => p), cap Nat.add)
+
+/-- M5 attention tuning, before and after, using attention and projections in
+that order. Source: scaffold `verification/m5-training-profile/results.json`,
+SHA-256 `fd3039fe16f98e5cda45a395a0b63e5ceda00ed3c9478e58121661ae0595ab16`.
+These integer calculations certify the supplied pairs' component-elimination
+bounds at six decimal places. The profiler supplies the timing semantics. -/
+example :
+    profileCaps [(12555567666, 3668208059, 986341056),
+                (12241626208, 3667944620, 990781887)]
+      = (1427815, 1088063, 1614373) ∧
+    profileCaps [(11514068917, 2857450478, 963525909),
+                (11541914792, 2879493952, 975152283)]
+      = (1332413, 1092285, 1501433) := by decide
+
 end GRWTSK.ComputerScience.ResourceRateTiming
