@@ -130,7 +130,7 @@ theorem factorsThrough_iff_fiberConstant_of_inhabited_target
     have hx : ∃ t : X, profile t = profile x := ⟨x, rfl⟩
     change readout x = decode (profile x)
     dsimp [decode]
-    rw [dif_pos hx]
+    rw [dite_eq_left hx]
     exact hconstant x (Classical.choose hx)
       (Classical.choose_spec hx).symm
 

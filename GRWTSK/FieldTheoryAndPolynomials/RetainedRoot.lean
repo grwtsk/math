@@ -1,0 +1,40 @@
+/-
+Copyright (c) 2026 grwtsk contributors. All rights reserved.
+Released under the MIT license as described in the file LICENSE.
+Authors: grwtsk contributors
+-/
+import GRWTSK.FieldTheoryAndPolynomials.RetainedRootField
+import GRWTSK.FieldTheoryAndPolynomials.RetainedRootReduction
+import GRWTSK.FieldTheoryAndPolynomials.RetainedRootStabilizer
+import GRWTSK.FieldTheoryAndPolynomials.CenteredQuintic
+import GRWTSK.FieldTheoryAndPolynomials.CenteredComposition
+import GRWTSK.MathematicalLogicAndFoundations.GeneralLogic.ObservationFiberError
+
+/-!
+# Formalization of the retained unknown root conversation
+
+The authoritative clarification is "one unkown root": retain an unknown root as
+an exact generator rather than assume it is rational, numerically evaluated, or
+transcendental. This entry point imports the following checked developments:
+
+* `RetainedRootField`: quotient-field construction, five exact rational
+  coordinates, integer/natural encodings, and algebraicity.
+* `RetainedRootReduction`: transports the rational coefficients into the
+  constructed root algebra and derives the quartic reduction there.
+* `RetainedRootStabilizer`: actual field automorphisms, the faithful four-root
+  representation, solvability after changing the base field, and the original
+  full-quintic radical obstruction under explicit hypotheses.
+* `CenteredQuintic`: synthetic division, centered translation, exact coefficient
+  recovery and explicit information-loss counterexamples.
+* `CenteredComposition`: composition of maps fixing the retained center, with
+  exact composition and exponent-growth identities.
+* `ObservationFiberError`: a quantitative limit on recovery from observations,
+  using the repository's existing exact factorization-through-fibers theorem.
+
+This file adds no axioms or theorem premises. It is a subject-level entry point;
+the repository root import surface is unchanged. `RetainedRoot.md` records the
+source correspondence, independent analytic argument, retained hypotheses,
+verification evidence and limits of the formalization. "W smoothness" has no
+definition in the supplied conversation and is not silently supplied as an
+assumption. The term "interstitium" is not introduced as a new mathematical type.
+-/
