@@ -22,9 +22,102 @@ The interpretation that the speaker is invoking the local-smoothing/Kakeya conne
 
 For source context, Guth, Wang and Zhang’s [2020 cone square-function paper](https://annals.math.princeton.edu/2020/192-2/p06) establishes a local-smoothing result for waves in two spatial dimensions. The [scope note for local smoothing in the Euclidean wave equation](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/docs/079.md), at upstream revision `231fff3d84657fd4e36282e32c099d048bbe6b68`, reports both half-wave local-smoothing and Kakeya maximal/dimension statements. These are relevant primary references, not a confirmed selection of the theorem intended by the speaker. Their proofs are not imported or independently verified by this terminology correction.
 
-The remaining mathematical connection is to specify a representation of the centered-root construction in the chosen analytic setting, check the actual hypotheses of that estimate, and prove the desired recovery consequence. Local smoothing and directional tube estimates alone do not impose an algebraic degree-four boundary. The retained-root formalization has not supplied that analytic-to-algebraic connection.
+The subsequent fulcrum clarification below supplies a concrete geometric representation of the retained root, and its directional polynomial identity is now formalized. Applying a particular local-smoothing estimate still requires its exact hypotheses and a proved recovery consequence. Local smoothing and directional tube estimates alone do not impose an algebraic degree-four boundary.
 
-This follow-up changes explanatory comments and provenance only. All Lean text outside comments is preserved exactly; no definition, theorem statement, hypothesis, proof term, import or dependency pin changes. The original build, fresh-replay and axiom-audit evidence below remains attached to the exact original checked source revision. It is not relabelled as a new execution after the wording correction.
+The terminology correction at `671d78fc90f4e9d82d83b35ccd0385c385a245e3` changed explanatory comments and provenance only. All Lean text outside comments was preserved exactly. Its source-bound history is retained below. The later fulcrum development adds the mathematical declarations described in the next section and has its own verification record.
+
+## The retained root as the needle's fulcrum
+
+The next speaker clarification after the terminology correction was:
+
+> it applies as the fulcrum of the needle!
+
+Together with the earlier “one unkown root” clarification, this supplies the geometric role implemented here: the retained root is the common fixed pivot of the needle. The following parameterization is a derived mathematical model of that role. It keeps the fulcrum position and orientation range explicit, rather than assuming a midpoint or a particular time-dependent motion.
+
+### Actual realization of the same algebraic root
+
+For the original monic rational quintic `P`, the fundamental theorem of algebra supplies an actual complex root. The universal property of the quotient then constructs
+
+\[
+\phi:\mathbb Q[X]/(P)\longrightarrow\mathbb C,
+\qquad r=\phi([X]).
+\]
+
+The source proves `P(r)=0` by transporting the defining quotient relation through this algebra homomorphism. The selected realization obtains its root from a proved existence theorem and accepts no unproved root equation from the caller. When `P` is irreducible, the realization is injective, so the same encoded root field is faithfully represented in the complex plane.
+
+This selection is mathematical, via classical choice, and supplies no numerical formula. No smooth or continuous branch of selected roots as the coefficients vary is asserted.
+
+### Needle and exact full-direction sweep
+
+For `0≤b≤1`, fixed fulcrum `r`, and unit complex direction `u`, define
+
+\[
+N_{r,b}(u)=\{r+tu:-b\le t\le1-b\},\qquad |u|=1.
+\]
+
+The endpoints have distance one. The parameter `t=0` is the fulcrum and belongs to every needle. The parameter `b` records where the pivot lies on the unit segment; it remains fixed as the direction varies.
+
+Taking every **oriented** unit direction gives the exact set equality
+
+\[
+\boxed{\bigcup_{|u|=1}N_{r,b}(u)
+=\overline B(r,\max\{b,1-b\})}.
+\]
+
+For the forward inclusion, the distance from the fulcrum is `|t|`, bounded by the longer side of the needle. For the reverse inclusion, normalize any nonzero displacement from the center and choose its direction, or the opposite direction, according to which side is longer. The center itself occurs at parameter zero. These two arguments account for every point, including the boundary.
+
+A midpoint pivot (`b=1/2`) therefore sweeps the closed disk of radius `1/2`; an endpoint pivot (`b=0` or `b=1`) sweeps the closed unit disk. Restricting the allowed orientations, moving the fulcrum, or permitting `b` outside `[0,1]` changes the problem. For instance, an external pivot at `b=2` leaves a central hole, so the stated interval hypotheses cannot be dropped.
+
+### The polynomial along the actual needle
+
+The centered quartic from the original algebraic development now evaluates along this geometric parameterization:
+
+\[
+\boxed{P(r+tu)=(tu)\widetilde Q_r(tu)}.
+\]
+
+The original rational polynomial, the quotient root, the complex realization, and the geometric point function are explicitly connected in Lean. The identity is valid for every complex `u` and real `t`. For a unit direction, `u≠0`, giving
+
+\[
+P(r+tu)=0
+\iff t=0\ \text{or}\ \widetilde Q_r(tu)=0.
+\]
+
+Thus the retained root is the common fulcrum, while the quartic determines any additional root encountered along a particular needle. The interval defining a finite needle restricts which points are visited; the formalization does not assume that all other roots lie inside its swept disk.
+
+### Relationship to Kakeya and smoothness
+
+Kakeya geometry concerns unit segments pointing in every direction; their positions may vary with direction. See the definition in the introduction to Wang and Zahl's [volume-estimate paper](https://arxiv.org/html/2502.17655v1). The common-fulcrum construction fixes a specific placement rule, `r-bu`, for the starting endpoint. This restriction makes its union an exactly described disk. The new proof uses this elementary geometry, not a local-smoothing or general Kakeya estimate.
+
+The fulcrum interpretation therefore provides a concrete geometric connection to the algebraic construction. The particular smoothness estimate intended by the speaker and any further norm or recovery consequence remain to be specified. Euclidean rotation around the fulcrum is not identified with a Galois automorphism. Arbitrary unit directions and needle points may lie outside the image of the countable root field, so the full geometric disk is not claimed to have the earlier whole-number encoding.
+
+The maintained additions are [FixedFulcrumNeedle.lean](../ConvexAndDiscreteGeometry/FixedFulcrumNeedle.lean) with [geometric provenance](../ConvexAndDiscreteGeometry/FixedFulcrumNeedle.md), and [RetainedRootFulcrum.lean](RetainedRootFulcrum.lean) with [algebraic provenance](RetainedRootFulcrum.md). They add **38 explicitly named declarations, including 30 theorems**. The previous development and this extension together contain 182 explicitly named declarations, including 135 theorems, excluding reused repository dependencies and the declaration-free import entry point.
+
+### Fulcrum verification evidence
+
+The two new mathematical sources were checked on 2026-12-09 against repository baseline `671d78fc90f4e9d82d83b35ccd0385c385a245e3`, Lean `leanprover/lean4:v4.34.1`, and Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`. The exact new source scope is:
+
+| Source | Named declarations | Theorems | SHA-256 |
+| --- | ---: | ---: | --- |
+| `FixedFulcrumNeedle.lean` | 16 | 13 | `def031b8a92cac7355ff56c65b88e1d51da274ca874ad6fb1312dbc9a91d2d9e` |
+| `RetainedRootFulcrum.lean` | 22 | 17 | `3a9adb617d8364d98f4395229e85d14ad545de6b7c6960e4d848177dfeecfd38` |
+
+| Check | Actual result and scope |
+| --- | --- |
+| Combined elaboration with warnings as errors | **PASS**, exit 0: `lake build --wfail GRWTSK.FieldTheoryAndPolynomials.RetainedRoot`; 3001 build jobs completed. This includes the new import and both new modules. |
+| Fresh kernel replay | **PASS**, exit 0: `lake env leanchecker --fresh -v GRWTSK.FieldTheoryAndPolynomials.RetainedRootFulcrum`. The replay covers every constant in that module's import closure, including `FixedFulcrumNeedle`. |
+| Transitive axiom audit | **PASS**, exit 0: all 38 new named declarations were queried using `Lean.collectAxioms`, with exact-name coverage checked. Dependencies were limited to `propext`, `Classical.choice`, and `Quot.sound`; no `sorryAx` or additional axiom appeared. The audit ran with `lean --trust=0 -E warning`. |
+| Analytic comparison | **PERFORMED** for both modules and their companions, including separate-agent review of the frozen source hashes. The aggregate explanation was also reviewed separately. No mathematical correction was required; provenance wording was tightened. |
+| Independent external kernel implementation or external peer review | **NOT_RUN**. The replay is Lean's own kernel check, and the separate-agent review is internal AI-assisted analysis. |
+
+The source hashes above were unchanged after these checks. No new axiom, `sorry`, or replacement premise for an unfinished proof was introduced. This evidence covers the stated extension and its checked dependencies; it does not certify every file in the repository or a Kakeya local-smoothing theorem.
+
+Reproduction log digests, retained as source-bound evidence while runtime logs remain outside the mathematical source tree:
+
+- Combined build: `2ce8c4fcbe44639427ef78cd496adfb9aab274fc51f1d2125089d2450393aafa`.
+- Fresh kernel replay: `0489f95acade99cf123fb257b674b2ae5adb4e42ec97e94b6373d43688596648`.
+- Axiom audit: `60a2bb33a8f250b6b41d5bdb5b064bda026e6f74b9e5b641f29e73625d36ceda`.
+- Audit program: `12db02b1d79a4d7f601a19f36f10fe2e13ebd34cad9936052acfc2f778ff6e2b`.
 
 ## Repository entry point and consumers
 
@@ -34,6 +127,8 @@ Import `GRWTSK.FieldTheoryAndPolynomials.RetainedRoot` to obtain the development
 | --- | --- |
 | [RetainedRootField](RetainedRootField.lean) | Exact representation and arithmetic for the one-root quotient algebra, including algebraicity and lossless integer/natural encoding. |
 | [RetainedRootReduction](RetainedRootReduction.lean) | Connects the constructed quotient root to the actual quartic factorizations, deriving the root equation instead of assuming it. |
+| [RetainedRootFulcrum](RetainedRootFulcrum.lean) | Realizes the quotient root as an actual complex fulcrum and proves the directional quartic identity. |
+| [FixedFulcrumNeedle](../ConvexAndDiscreteGeometry/FixedFulcrumNeedle.lean) | Constructs unit needles with a common pivot and proves their exact full-direction disk sweep. |
 | [CenteredQuintic](CenteredQuintic.lean) | Generic synthetic division, displacement expansion, degree-four quotients, exact coefficient recovery, and explicit lossy observations. |
 | [RetainedRootStabilizer](RetainedRootStabilizer.lean) | Constructs the actual field automorphism action and its faithful representation on four remaining roots. |
 | [CenteredComposition](CenteredComposition.lean) | Composition of maps fixing a retained center and exact centered power identities. |
@@ -192,4 +287,4 @@ The existing `FactorizationFiberCompleteness.lean` receives one deprecation-only
 
 ## Explicit boundaries
 
-The formalization proves exact algebraic representation and decomposition after retaining a root. It does not prove that all quintics are solvable by radicals over `ℚ`, that degree beyond four implies transcendence, that an unknown object must occupy a new mathematical space, or that arbitrary structures admit finite integer encodings. The Kakeya-related smoothness reference is acknowledged in the correction above; its application to this construction remains to be specified. It proves no Riemann-hypothesis, twin-prime, signed-prime-cancellation, or complexity-class result. Those claims have no proof supplied by this development.
+The formalization proves exact algebraic representation and decomposition after retaining a root. It does not prove that all quintics are solvable by radicals over `ℚ`, that degree beyond four implies transcendence, that an unknown object must occupy a new mathematical space, or that arbitrary structures admit finite integer encodings. The Kakeya-related reference now has the explicit fixed-fulcrum geometry and polynomial connection above; application of a particular local-smoothing estimate remains to be specified. It proves no Riemann-hypothesis, twin-prime, signed-prime-cancellation, or complexity-class result. Those claims have no proof supplied by this development.

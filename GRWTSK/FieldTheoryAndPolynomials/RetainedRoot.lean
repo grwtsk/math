@@ -5,6 +5,7 @@ Authors: grwtsk contributors
 -/
 import GRWTSK.FieldTheoryAndPolynomials.RetainedRootField
 import GRWTSK.FieldTheoryAndPolynomials.RetainedRootReduction
+import GRWTSK.FieldTheoryAndPolynomials.RetainedRootFulcrum
 import GRWTSK.FieldTheoryAndPolynomials.RetainedRootStabilizer
 import GRWTSK.FieldTheoryAndPolynomials.CenteredQuintic
 import GRWTSK.FieldTheoryAndPolynomials.CenteredComposition
@@ -21,6 +22,10 @@ transcendental. This entry point imports the following checked developments:
   coordinates, integer/natural encodings, and algebraicity.
 * `RetainedRootReduction`: transports the rational coefficients into the
   constructed root algebra and derives the quartic reduction there.
+* `RetainedRootFulcrum`: realizes the quotient root in the complex plane and
+  evaluates the original quintic along a needle pivoting at that root.
+* `FixedFulcrumNeedle`: the exact disk swept by all oriented unit needles
+  sharing a fixed fulcrum, with its position along the needle explicit.
 * `RetainedRootStabilizer`: actual field automorphisms, the faithful four-root
   representation, solvability after changing the base field, and the original
   full-quintic radical obstruction under explicit hypotheses.
