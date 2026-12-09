@@ -1,0 +1,53 @@
+# GRWTSK.Radial.CantorMeasure.singularExponential_analyticOnNhd
+
+Authors: grwtsk contributors.
+
+## Full elaborated declaration type
+
+Canonical source: [../RadialCantorMeasure.lean](../RadialCantorMeasure.lean). Source SHA-256: `8dc417cb99207dd70b8bef7d1b9d57efa7c12490bdfd62de40468ce60d400ec1`.
+
+The following type is copied verbatim from the successful combined
+`#check @GRWTSK.Radial.CantorMeasure.singularExponential_analyticOnNhd`
+audit at the Lean source SHA-256 recorded here. It exposes inherited section
+parameters, typeclass instances, and hypotheses. This documentation correction
+does not rerun or strengthen the verification results recorded below.
+
+```lean
+GRWTSK.Radial.CantorMeasure.singularExponential_analyticOnNhd : AnalyticOnNhd ℂ
+  (GRWTSK.Radial.Herglotz.singularExponential GRWTSK.Radial.CantorMeasure.cantorMeasure) (Metric.ball 0 1)
+```
+
+All ambient implicit instances remain as stated in the linked source. A
+probability instance is a proved property of the actual measure, not an
+assumed replacement for constructing that measure.
+
+## Exact source correspondence
+
+Local manuscript: *Radial differentiation across dimensions*, 7 December 2026,
+Sections 7.1–7.4, Theorem 7.1, pages 14–16. PDF SHA-256: `08344d22f00573597c62e8a17b1973a131faca8d3bf3d0c32a6e5d75117d0129`. This is a private local edition;
+no public report URL or publication claim is asserted.
+
+**Individual method:** Actual holomorphy throughout the open unit disk, via the proved integral differentiation theorem.
+
+The complete primary analytical argument, changes in representation,
+upstream authors, pinned theorem sources and digests, mathematical consumer,
+counterchecks and unresolved scope are in
+[../RadialCantorMeasure.md](../RadialCantorMeasure.md). Its individually named declaration row is
+part of this record. Imported foundational results are acknowledged as
+adaptations, not independently reproved paper theorems.
+
+## Current source-bound verification
+
+Lean 4.34.1; Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`.
+Exact maintained Lean source SHA-256: `8dc417cb99207dd70b8bef7d1b9d57efa7c12490bdfd62de40468ce60d400ec1`.
+
+- Source elaboration and the combined optional-entry-point build: **PASS**.
+- This declaration's combined `#check @` and transitive `#print axioms` audit: **PASS**. Exact observed axioms: `propext, Classical.choice, Quot.sound`.
+- Module-local kernel replay: **PASS**, exit code `0`, using `lake env leanchecker --verbose GRWTSK.FunctionsOfAComplexVariable.RadialCantorMeasure`. This replays the module's declarations against imported dependency environments; it does not freshly replay those dependencies.
+- Fresh replay of the complete import closure: **INCOMPLETE**. The full-closure attempt was interrupted with exit code `130` before a verdict. The earlier parallel probe and the successful sequential replacement mode are distinguished in the [aggregate verification account](../../FunctionalAnalysis/RadialDifferentiation.md) and [issue #1869](https://github.com/grwtsk/math/issues/1869).
+- Whole-repository build, independent human mathematical review, independent analytic proof review, and exact-statement novelty assessment: **NOT_RUN**.
+
+No `sorryAx` or custom assumed theorem occurs in the reported axiom dependencies.
+Module-local replay uses the same Lean kernel and is not an independent verifier
+or independent mathematical acceptance. Operational logs remain outside the
+maintained mathematical repository.
