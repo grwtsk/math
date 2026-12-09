@@ -8,7 +8,23 @@ The source is the 2026-12-09 conversation in project `g`. The user proposed a ma
 
 The formalization follows that clarification: retain one unknown root as an exact algebraic generator. It does not assume that the root is rational, already numerically evaluated, or obtainable by radicals. The earlier suggestion that inability to express a quintic root by radicals makes it transcendental is corrected by an explicit algebraicity theorem. A shared distinguished root is a point fixed by an automorphism; it is not the group-theoretic center.
 
-The displayed quotient, coefficient formulas, worked quintics, signed observations, and quantitative recovery bound below are precise derived constructions motivated by the conversation. They are not presented as formulas literally supplied by the user. “W smoothness” was not defined by the supplied source. No declaration or unproved premise with that name is introduced. “Interstitium” remains an interpretive term; the formalization states exactly what an observation does and does not determine.
+The displayed quotient, coefficient formulas, worked quintics, signed observations, and quantitative recovery bound below are precise derived constructions motivated by the conversation. They are not presented as formulas literally supplied by the user. The speaker subsequently clarified that “w” means “with” and that smoothness refers to a Kakeya result. The earlier reading of “W smoothness” as a separate mathematical term is withdrawn. No Kakeya analytic estimate is assumed by the algebraic declarations. “Interstitium” remains an interpretive term; the formalization states exactly what an observation does and does not determine.
+
+## Speaker correction: Kakeya-related smoothness
+
+The next user message after publication of `b339ecf243ed50a174dbe3a4495dfe329dc661b4` was:
+
+> the smotheness relates to the Kakeya smoothness result. the w is just short hand for with.
+
+This is a **speaker-stated** correction of intended meaning. The abbreviated `w` stands for the ordinary word “with”; it is not a symbol naming an additional smoothness property. The smoothness reference concerns Kakeya. Earlier source comments and companion statements describing an undefined “W-smoothness” premise are revised accordingly.
+
+The interpretation that the speaker is invoking the local-smoothing/Kakeya connection is an **AI reading** of the clarified reference. The exact intended paper, theorem, dimension, exponent range and scale dependence remain **open**.
+
+For source context, Guth, Wang and Zhang’s [2020 cone square-function paper](https://annals.math.princeton.edu/2020/192-2/p06) establishes a local-smoothing result for waves in two spatial dimensions. The [scope note for local smoothing in the Euclidean wave equation](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/docs/079.md), at upstream revision `231fff3d84657fd4e36282e32c099d048bbe6b68`, reports both half-wave local-smoothing and Kakeya maximal/dimension statements. These are relevant primary references, not a confirmed selection of the theorem intended by the speaker. Their proofs are not imported or independently verified by this terminology correction.
+
+The remaining mathematical connection is to specify a representation of the centered-root construction in the chosen analytic setting, check the actual hypotheses of that estimate, and prove the desired recovery consequence. Local smoothing and directional tube estimates alone do not impose an algebraic degree-four boundary. The retained-root formalization has not supplied that analytic-to-algebraic connection.
+
+This follow-up changes explanatory comments and provenance only. All Lean text outside comments is preserved exactly; no definition, theorem statement, hypothesis, proof term, import or dependency pin changes. The original build, fresh-replay and axiom-audit evidence below remains attached to the exact original checked source revision. It is not relabelled as a new execution after the wording correction.
 
 ## Repository entry point and consumers
 
@@ -142,7 +158,7 @@ Verification date: **2026-12-09**. Translation status: **ELABORATED_AND_KERNEL_R
 
 The fresh replay is the pinned Lean kernel's check, not an independent kernel implementation. Its checked import closure is exactly the selected aggregate, not every file in `grwtsk/math`. Existing historical source-only annotations in reused files are preserved; the results here record the present exact source scope and do not retroactively qualify unrelated historical work.
 
-### Exact checked source identities
+### Original checked source identities at `b339ecf243ed50a174dbe3a4495dfe329dc661b4`
 
 | Source | Named declarations | Theorems | SHA-256 |
 | --- | ---: | ---: | --- |
@@ -176,4 +192,4 @@ The existing `FactorizationFiberCompleteness.lean` receives one deprecation-only
 
 ## Explicit boundaries
 
-The formalization proves exact algebraic representation and decomposition after retaining a root. It does not prove that all quintics are solvable by radicals over `ℚ`, that degree beyond four implies transcendence, that an unknown object must occupy a new mathematical space, or that arbitrary structures admit finite integer encodings. It introduces no W-smoothness axiom. It proves no Riemann-hypothesis, twin-prime, signed-prime-cancellation, or complexity-class result. Those claims have no proof supplied by this development.
+The formalization proves exact algebraic representation and decomposition after retaining a root. It does not prove that all quintics are solvable by radicals over `ℚ`, that degree beyond four implies transcendence, that an unknown object must occupy a new mathematical space, or that arbitrary structures admit finite integer encodings. The Kakeya-related smoothness reference is acknowledged in the correction above; its application to this construction remains to be specified. It proves no Riemann-hypothesis, twin-prime, signed-prime-cancellation, or complexity-class result. Those claims have no proof supplied by this development.

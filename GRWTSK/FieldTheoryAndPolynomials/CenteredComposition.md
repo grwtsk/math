@@ -4,7 +4,7 @@ Local authorship: grwtsk contributors.
 
 ## Source, consumer, and scope
 
-The source is the conversation of 2026-12-09: the user proposed a structure with decomposition and composition, a shared center, and a whole-number representation, then clarified that the center is **“one unkown root”**. This module gives a precise composition operation after that root is retained as a parameter. The displayed formulas are derived mathematical constructions; the conversation did not supply a formal definition of composition or of W-smoothness.
+The source is the conversation of 2026-12-09: the user proposed a structure with decomposition and composition, a shared center, and a whole-number representation, then clarified that the center is **“one unkown root”**. This module gives a precise composition operation after that root is retained as a parameter. The displayed formulas are derived mathematical constructions; the conversation did not supply a formal definition of composition. The speaker subsequently clarified that “w” means “with” and that smoothness refers to a Kakeya result. That intended analytic connection is recorded in [RetainedRoot.md](RetainedRoot.md).
 
 The consumer is the symbolic root-field construction in `RetainedRootField.lean`. The results work in any commutative ring, so they can be instantiated in the retained-root field without assigning the root a numerical value. The source is MIT licensed, with collective attribution to grwtsk contributors.
 
@@ -65,6 +65,6 @@ All names have prefix `GRWTSK.FieldTheoryAndPolynomials.CenteredComposition`.
 
 Direct elaboration of the module succeeded on 2026-12-09 with exit status zero and no diagnostics. The independent analytic review identified and corrected an overly broad prose description of degree; no theorem statement was changed. The aggregate build, exact source hashes, transitive axiom audit, and fresh kernel replay are recorded in [RetainedRoot.md](RetainedRoot.md).
 
-No numerical root computation, complexity bound, group-center claim, transcendence assertion, or W-smoothness premise is introduced.
+No numerical root computation, complexity bound, group-center claim, transcendence assertion, or Kakeya analytic premise is introduced. The clarification changes the recorded interpretation, while the composition definitions and proofs are unchanged.
 
-Final aggregate verification: **PASS** for warning-as-error build, fresh imported-environment kernel replay, and the complete named-declaration axiom audit. Exact final source hashes, commands and evidence boundaries are recorded in [RetainedRoot.md](RetainedRoot.md).
+Aggregate verification at the original publication `b339ecf243ed50a174dbe3a4495dfe329dc661b4`: **PASS** for warning-as-error build, fresh imported-environment kernel replay, and the complete named-declaration axiom audit. Exact checked source hashes, commands and evidence boundaries are recorded in [RetainedRoot.md](RetainedRoot.md). The subsequent Kakeya terminology correction changes only explanatory comments in this Lean file.

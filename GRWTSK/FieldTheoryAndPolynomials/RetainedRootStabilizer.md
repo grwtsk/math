@@ -100,7 +100,7 @@ The finite-set proof A2 can be checked directly: extend a permutation on four re
 - Without the explicit full-action premise, the retained-root group is proved to embed into `S4`; it need not equal `S4`. The original group need not be nonsolvable.
 - Radical exclusion additionally requires `Irreducible p`. It does not state that every polynomial of degree five has no radical root.
 - The result over the retained-root field is group solvability. A radical formula for the other roots over that field, and the converse direction of Galois's radical-solvability theorem, are not constructed by this module.
-- Algebraicity, transcendence, definability, and numerical computability are distinct properties. No undecidability or unknowability conclusion is inferred here. W-smoothness was not defined in the conversation and is not added as an axiom.
+- Algebraicity, transcendence, definability, and numerical computability are distinct properties. No undecidability or unknowability conclusion is inferred here. The speaker clarified that “w” means “with” and that smoothness refers to a Kakeya result. The intended analytic connection is recorded in [RetainedRoot.md](RetainedRoot.md); no Kakeya estimate is assumed by these group-theoretic results.
 - `pointStabilizerEquivFour` uses a finite equivalence chosen classically. It describes the group structure and does not select an ordered numerical list of roots or compute a radical formula.
 
 ## Verification status

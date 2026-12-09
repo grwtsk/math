@@ -34,7 +34,9 @@ transcendental. This entry point imports the following checked developments:
 This file adds no axioms or theorem premises. It is a subject-level entry point;
 the repository root import surface is unchanged. `RetainedRoot.md` records the
 source correspondence, independent analytic argument, retained hypotheses,
-verification evidence and limits of the formalization. "W smoothness" has no
-definition in the supplied conversation and is not silently supplied as an
-assumption. The term "interstitium" is not introduced as a new mathematical type.
+verification evidence and limits of the formalization. The speaker subsequently
+clarified that "w" means "with" and that smoothness refers to a Kakeya result.
+That analytic reference is recorded in the companion; no Kakeya estimate is
+assumed by these algebraic declarations. The term "interstitium" is not
+introduced as a new mathematical type.
 -/

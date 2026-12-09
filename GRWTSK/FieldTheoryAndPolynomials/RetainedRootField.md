@@ -96,7 +96,7 @@ The following controls delimit the statements:
 - Holding an unknown root symbol fixed does not construct a radical expression for that root over `ℚ`.
 - The five-coordinate basis describes `ℚ(r)`, after the irreducible quotient is identified with an embedded root field. It is not a basis of the entire splitting field of a general quintic.
 - Invalid denominator words and noncanonical encodings are not assumed unique. Injectivity concerns the actual canonical write functions; the proved round trip is all that the natural decoder requires.
-- The undefined W-smoothness premise is not introduced as an axiom or an assumption. No claim about it is used in these declarations.
+- The speaker clarified that “w” means “with” and that smoothness refers to a Kakeya result. The intended analytic input is recorded in [RetainedRoot.md](RetainedRoot.md); no Kakeya estimate is used by these quotient and encoding declarations.
 
 ## Verification status
 

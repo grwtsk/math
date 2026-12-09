@@ -18,7 +18,9 @@ calculation proves that two fifth-power centered maps compose to exponent 25.
 These are function identities; no polynomial degree bound is assumed.
 
 Source correspondence, analytic proofs, and exact evidence are recorded in
-`CenteredComposition.md`. No statement uses an unspecified W-smoothness premise.
+`CenteredComposition.md`. The speaker clarified that "w" means "with" and
+smoothness refers to a Kakeya result. These composition identities use no
+Kakeya analytic estimate.
 -/
 
 set_option autoImplicit false

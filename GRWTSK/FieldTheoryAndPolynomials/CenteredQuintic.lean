@@ -22,8 +22,10 @@ retains the explicit hypothesis that the selected center is a root.
 
 The signed-observation example and the finite-coefficient observation example
 exhibit information loss using rational polynomial data alone. They make no
-transcendence or arithmetic-cancellation claim. The source's unspecified
-`W smoothness` has no declaration or axiom here.
+transcendence or arithmetic-cancellation claim. The speaker clarified that
+`w` means `with`, and smoothness refers to a Kakeya result. This module does
+not assume a Kakeya analytic estimate; its intended application is recorded
+separately in the companion.
 
 The companion `CenteredQuintic.md` supplies declaration-level correspondence and
 the source-bound evidence state. The primary analytic arguments are polynomial
