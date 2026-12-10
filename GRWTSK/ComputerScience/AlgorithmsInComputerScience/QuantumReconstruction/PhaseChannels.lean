@@ -4,7 +4,8 @@ import GRWTSK.ComputerScience.AlgorithmsInComputerScience.QuantumReconstruction.
 
 /-!
 # Exact paired-path phase channels
-Local attribution: grwtsk contributors. Source candidate; Lean replay pending.
+Local attribution: grwtsk contributors. Finite identities with explicit suppliers.
+See PhaseChannelContraction.md for source-bound evidence and remaining bridges.
 The sums retain the original path witnesses. The additive path carrier
 specializes to a binary vector space. Quadratic polarization and the
 character law are explicit suppliers, not assumptions of efficient counting.
@@ -76,12 +77,13 @@ noncomputable def differenceWeight (E : V →+ X) (b : X) (accept : X → Bool)
   exact if E p.2 = 0 ∧ accept (E p.1 + b) = true then
     a p.1 * star (a (p.1 + p.2)) else 0
 
+omit [Fintype V] in
 theorem pairWeight_change (E : V →+ X) (b : X) (accept : X → Bool)
     (a : V → ℂ) (p : V × V) :
     pairWeight E b accept a (pairChange p) = differenceWeight E b accept a p := by
   classical
   rcases p with ⟨u,d⟩
-  simp [pairWeight, differenceWeight, pairChange, endpoint_equal_iff]
+  simp [pairWeight, differenceWeight, pairChange]
 
 theorem paired_sum_difference (E : V →+ X) (b : X) (accept : X → Bool)
     (a : V → ℂ) :
@@ -151,11 +153,12 @@ theorem even_negative_phase_factor (b : Bool) :
 
 theorem odd_positive_phase_factor (b : Bool) :
     1 + Complex.I * sign b = (1 + Complex.I) * (if b then -Complex.I else 1) := by
-  cases b <;> simp [sign, add_mul, Complex.I_mul_I] <;> ring
+  cases b <;> simp [sign, add_mul, Complex.I_mul_I]
 
 theorem odd_negative_phase_factor (b : Bool) :
     1 - Complex.I * sign b = (1 - Complex.I) * (if b then Complex.I else 1) := by
-  cases b <;> simp [sign, sub_mul, Complex.I_mul_I] <;> ring
+  cases b <;> simp [sign, sub_mul, Complex.I_mul_I]
+  ring
 
 /-- The radical-character zero rule applies simultaneously to every member
 of a signature cell with a common sign-reversing witness. -/
@@ -181,12 +184,12 @@ theorem gauss_autocorrelation (f : V → ℂ) :
       intro x _
       rw [← Finset.sum_mul]
       congr 1
-      simpa [add_comm] using (Equiv.sum_comp (translate x) f)
+      simpa [translate, add_comm] using (Equiv.sum_comp (translate x) f)
     _ = _ := by simp [Finset.mul_sum]
 
 /-- Finite character orthogonality gives the energy on precisely the
 supplied radical. The polarization law is explicitly tied to f. -/
-theorem gauss_energy_on_radical (f : V → ℂ) (χ : V → V → ℂ)
+theorem gauss_energy_on_radical [DecidableEq V] (f : V → ℂ) (χ : V → V → ℂ)
     (R : Finset V)
     (hpolar : ∀ x z, f (x+z) * star (f x) =
       (f z * star (f 0)) * χ x z)

@@ -4,7 +4,8 @@ import GRWTSK.ComputerScience.AlgorithmsInComputerScience.QuantumReconstruction.
 
 /-!
 # Certified channel refinement and parity composition
-Local attribution: grwtsk contributors. Source candidate; Lean replay pending.
+Local attribution: grwtsk contributors. Finite certificates with explicit suppliers.
+See PhaseChannelContraction.md for source-bound evidence and remaining bridges.
 A certificate is indexed by the actual signature set and actual weight function.
 The radius is not a free estimate: each constructor requires the corresponding
 mathematical inequality. No universal polynomial-size schedule is asserted.
@@ -41,7 +42,7 @@ theorem linear_consequence_zero {I : Type*} [Fintype I]
   simp [h]
 
 section Bounds
-variable {S : Type*} [DecidableEq S]
+variable {S : Type*}
 
 theorem finite_mass_bound (s : Finset S) (w : S → ℝ) (b : ℝ)
     (h : ∀ e ∈ s, |w e| ≤ b) :
@@ -107,7 +108,7 @@ def refineCell (w : S → ℝ) {s t : Finset S} (hst : t ⊆ s)
 
 /-- The exact invariant is preserved by disjoint union: no overlap or
 unaccounted residual is permitted. -/
-def mergeCells (w : S → ℝ) {s t : Finset S} (hd : Disjoint s t)
+def mergeCells [DecidableEq S] (w : S → ℝ) {s t : Finset S} (hd : Disjoint s t)
     (A : Certificate w s) (B : Certificate w t) : Certificate w (s ∪ t) where
   center := A.center + B.center
   radius := A.radius + B.radius
@@ -229,7 +230,7 @@ theorem parityFold_error (ps : List (ℝ × ℝ))
     simp only [List.map_cons, parityFold, List.sum_cons]
     exact (parity_error z.1 (parityFold (ps.map Prod.fst)) z.2
       (parityFold (ps.map Prod.snd)) hu hz.2).trans
-        (add_le_add_left (ih ht) _)
+        (add_le_add (le_refl _) (ih ht))
 
 end Parity
 end GRWTSK.QuantumReconstruction.PhaseChannelCertificates
