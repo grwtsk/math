@@ -1,0 +1,265 @@
+{
+  "math_revision": "bfc5efef3039d859a35e132e308eba6e76ec4844",
+  "candidates": [
+    {
+      "exercise": "tally-excludes-tie",
+      "family": "election-tallies",
+      "candidate": "0485dc78a141a7b8e0179855fbfbad2d67290206ad7c98ebdd3780cac8d18e11",
+      "expected": "b5131fa7fd27d87d59d87361015d06502d05c644371ea2017a9253382cbe02f4",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "certificate-length",
+      "family": "encoded-certificates",
+      "candidate": "1585f7e7bed4a2b90c3d2789d10769716da534ecbdcd8bdc0fa4453d6333e99e",
+      "expected": "e7ab8134fe407f6d4e6b1e63707db6f15bf868f90a42b20b65260c9949a3697e",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "preprocess-preserves-labels",
+      "family": "translated-inputs",
+      "candidate": "1d684ecb97f38bfdd3ba61ee2d0beb45f46d231cfcaba3cad399835d847f30be",
+      "expected": "562cfc14aa1b064e257a1c1e5ba9cbe033bb4876f764b05a603c4ac8ad5dd7a8",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "two-agreements",
+      "family": "decision-labels",
+      "candidate": "1daca598eb90a84aaa7c0ac65451e6371fd6a2bd7c10a33b2d7cfa4ea41d806d",
+      "expected": "116b7525aff0a9971032226236b2931ef4d84399ac3ad1e680746f32767662b5",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "smaller-cost",
+      "family": "running-time",
+      "candidate": "377aec5f61432062fdbf9801b075f1bb792503867ae0214d54ac16a3c7b8bb63",
+      "expected": "2555bc53ff510043d59a2a9cd5d3f3def486b7cfd49bc6a002261158c89f9c55",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "p-equals-bqp",
+      "family": "uniform-decision-classes",
+      "candidate": "40ea4e748d22c97a570dac63722d76d5a24ba3f68440b66e91d01d9d1e64df24",
+      "expected": "4713a542a5c1a4f1803ba68b3a448e897bbb8d859ac511413599a4edd252e3ef",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "preprocess-preserves-labels",
+      "family": "translated-inputs",
+      "candidate": "4879d2c040c351f3a6e65f404b3a39bcb5eb352a5c7ffaf9a91ead86132602c7",
+      "expected": "562cfc14aa1b064e257a1c1e5ba9cbe033bb4876f764b05a603c4ac8ad5dd7a8",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "tally-feasible",
+      "family": "election-tallies",
+      "candidate": "49750356024f59c5df1e4878a83631808bbc691d1c4f21542e6a66d89c12374f",
+      "expected": "5b70fdb3228f35bd6caec5032af0e06c2e38e5ae5aa8784fbff0682625dabb17",
+      "status": "verified",
+      "axioms": []
+    },
+    {
+      "exercise": "p-equals-bqp",
+      "family": "uniform-decision-classes",
+      "candidate": "5291a251a0e0c3ac406743fd29c77192ee23b5c583bc43cf0e421bee6dac8623",
+      "expected": "4713a542a5c1a4f1803ba68b3a448e897bbb8d859ac511413599a4edd252e3ef",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "tally-excludes-tie",
+      "family": "election-tallies",
+      "candidate": "5e228fab847666b3b324485fd6c686676f1d75316857e8c3948dc5fdf8aa3e5d",
+      "expected": "b5131fa7fd27d87d59d87361015d06502d05c644371ea2017a9253382cbe02f4",
+      "status": "verified",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "exercise": "tally-excludes-tie",
+      "family": "election-tallies",
+      "candidate": "6c1acb6e214e0f911c6cd12196b6ffc193fb4d6aeeb7a2b0c11dacc6d27bec21",
+      "expected": "b5131fa7fd27d87d59d87361015d06502d05c644371ea2017a9253382cbe02f4",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "p-equals-bqp",
+      "family": "uniform-decision-classes",
+      "candidate": "714d99740977e49fc03d7d274117dfc12c02cd7d88b7893e645f83c629b7328d",
+      "expected": "4713a542a5c1a4f1803ba68b3a448e897bbb8d859ac511413599a4edd252e3ef",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "certificate-length",
+      "family": "encoded-certificates",
+      "candidate": "715e58e24a9e6be264cfb3c633a723e7d24e9399a8a405d25486179127f9242e",
+      "expected": "e7ab8134fe407f6d4e6b1e63707db6f15bf868f90a42b20b65260c9949a3697e",
+      "status": "verified",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "exercise": "two-agreements",
+      "family": "decision-labels",
+      "candidate": "82527700dd3942dd540e8cae24dc300c61c1bd63cbf9c829638cf866f2805d4e",
+      "expected": "116b7525aff0a9971032226236b2931ef4d84399ac3ad1e680746f32767662b5",
+      "status": "verified",
+      "axioms": []
+    },
+    {
+      "exercise": "certificate-length",
+      "family": "encoded-certificates",
+      "candidate": "8925bcfdc9351ab7cc8225e2bf5f1d40b27f44565c9a2aac0b963460200af69e",
+      "expected": "e7ab8134fe407f6d4e6b1e63707db6f15bf868f90a42b20b65260c9949a3697e",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "fences-ordered",
+      "family": "closed-interval",
+      "candidate": "953349eafedaff77bbb53607f8499ab432538694dc660380e75b53366b91d47e",
+      "expected": "b26d0f94d660562e11d5e41d1056e33904c8ae9c43208d83d5cf523b7e3b6c15",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "p-equals-bqp",
+      "family": "uniform-decision-classes",
+      "candidate": "9a3d92659489d645b17e574b0ab87626ffe7a1ebb4232cccd3fb1ea1691fc585",
+      "expected": "4713a542a5c1a4f1803ba68b3a448e897bbb8d859ac511413599a4edd252e3ef",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "left-fence",
+      "family": "closed-interval",
+      "candidate": "9bba6a84eee03c7a787a82f792411126aff1ab8d32e4c7f51b5c1b4857256c3d",
+      "expected": "37b0ea0207648878f33427732615738b12d870115075095d2d9d28f7999535e4",
+      "status": "verified",
+      "axioms": []
+    },
+    {
+      "exercise": "fences-ordered",
+      "family": "closed-interval",
+      "candidate": "a0ff3315051dc3a27e1861731b5fa963d10b719063e0f93a4347da43c6d3891d",
+      "expected": "b26d0f94d660562e11d5e41d1056e33904c8ae9c43208d83d5cf523b7e3b6c15",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "tally-feasible",
+      "family": "election-tallies",
+      "candidate": "a5ca9f1b191cd1a3fb2f3915caef2eb4636c0299ac2e15159f1fa6c7ecbf53d8",
+      "expected": "5b70fdb3228f35bd6caec5032af0e06c2e38e5ae5aa8784fbff0682625dabb17",
+      "status": "verified",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "exercise": "left-fence",
+      "family": "closed-interval",
+      "candidate": "aa1ebdd2a97dc2edcccd536da069136d8651aed1f7b173f75b7289033b5f1c90",
+      "expected": "37b0ea0207648878f33427732615738b12d870115075095d2d9d28f7999535e4",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "tally-excludes-tie",
+      "family": "election-tallies",
+      "candidate": "af0ce97f5b0588f9b26cf068ba2083310d8ae66524479b767d770851608bcdcc",
+      "expected": "b5131fa7fd27d87d59d87361015d06502d05c644371ea2017a9253382cbe02f4",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "preprocess-preserves-labels",
+      "family": "translated-inputs",
+      "candidate": "c0338729de0a6efbf6ac17d47c71251f2bc5c3028f857a6f9c7624a7678d6733",
+      "expected": "562cfc14aa1b064e257a1c1e5ba9cbe033bb4876f764b05a603c4ac8ad5dd7a8",
+      "status": "verified",
+      "axioms": []
+    },
+    {
+      "exercise": "p-equals-bqp",
+      "family": "uniform-decision-classes",
+      "candidate": "c851cf10a4993dabef6909a561fb677734904c2b3065e04b71804df0cd547529",
+      "expected": "4713a542a5c1a4f1803ba68b3a448e897bbb8d859ac511413599a4edd252e3ef",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "smaller-cost",
+      "family": "running-time",
+      "candidate": "cae1998a1ca9292a09870841404aefc33aea6d98239ea6db1e937f844e0bccbc",
+      "expected": "2555bc53ff510043d59a2a9cd5d3f3def486b7cfd49bc6a002261158c89f9c55",
+      "status": "verified",
+      "axioms": []
+    },
+    {
+      "exercise": "two-agreements",
+      "family": "decision-labels",
+      "candidate": "d8036ce324f8aa8416eb43eaceebc2f3bb6eb8c2a611e9f0a78a11fa640a3274",
+      "expected": "116b7525aff0a9971032226236b2931ef4d84399ac3ad1e680746f32767662b5",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "tally-feasible",
+      "family": "election-tallies",
+      "candidate": "ddc7904d36b2bcd0039cb9f49b335a493db3322f0e6d56533cd7058d64b969ba",
+      "expected": "5b70fdb3228f35bd6caec5032af0e06c2e38e5ae5aa8784fbff0682625dabb17",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "p-equals-bqp",
+      "family": "uniform-decision-classes",
+      "candidate": "ddf685734821bc1cd8b994bcb181cbc7618e67fbf8f1f8d0df309532b5975bb5",
+      "expected": "4713a542a5c1a4f1803ba68b3a448e897bbb8d859ac511413599a4edd252e3ef",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "fences-ordered",
+      "family": "closed-interval",
+      "candidate": "e0c3b5ce60b5cba1aa0ca2b3946a69851dc52684ec39a979f141d971b1402f49",
+      "expected": "b26d0f94d660562e11d5e41d1056e33904c8ae9c43208d83d5cf523b7e3b6c15",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "certificate-length",
+      "family": "encoded-certificates",
+      "candidate": "ea0c6ccc07694fae3f7eb84f03ddbc8cde68d06cf1edd456d4ae17bb0ef00c94",
+      "expected": "e7ab8134fe407f6d4e6b1e63707db6f15bf868f90a42b20b65260c9949a3697e",
+      "status": "rejected",
+      "axioms": []
+    },
+    {
+      "exercise": "fences-ordered",
+      "family": "closed-interval",
+      "candidate": "f598aa1ba347505bbc3107a4cf57045d7c598e7002524bc128218a56399b242e",
+      "expected": "b26d0f94d660562e11d5e41d1056e33904c8ae9c43208d83d5cf523b7e3b6c15",
+      "status": "verified",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    }
+  ]
+}
