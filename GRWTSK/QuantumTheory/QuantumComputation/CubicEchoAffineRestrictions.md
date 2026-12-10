@@ -27,10 +27,10 @@ For $g=\sum_{i=1}^r a_i b_i c_i$ on $3r$ independent coordinates, $T_g$ is the s
 
 Take data registers $a,b,c\in\mathbb F_2^m$ and one measured bit $t$. Put
 $$
- L(a)=\sum_i a_i,\quad M(b,c)=\sum_i(b_i+c_i),\qquad
- d_\epsilon(t,a,b,c)=\sum_i a_i b_i c_i+tL(a)M(b,c)+\epsilon t
+ L(a)=a_1,\quad M(a,b,c)=\sum_{i=2}^m a_i+\sum_{i=1}^m(b_i+c_i),\qquad
+ d_\epsilon(t,a,b,c)=\sum_i a_i b_i c_i+tL(a)M(a,b,c)+\epsilon t
 $$
-for $\epsilon\in\{0,1\}$. All displayed sums inside phase polynomials are in $\mathbb F_2$. Let $D_\epsilon|x\rangle=(-1)^{d_\epsilon(x)}|x\rangle$ and $U_\epsilon=H^{\otimes\ell}D_\epsilon H^{\otimes\ell}$. The input is the all-zero basis state and the measured bit is $t$. Expanding the squarefree polynomial implements $D_\epsilon$ with $m+2m^2$ CCZ gates and $\epsilon$ single-wire Z gates. In particular, each data wire appears in a CCZ with the measured wire. The circuit description is uniform and has quadratic size.
+for $\epsilon\in\{0,1\}$. All displayed sums inside phase polynomials are in $\mathbb F_2$. Let $D_\epsilon|x\rangle=(-1)^{d_\epsilon(x)}|x\rangle$ and $U_\epsilon=H^{\otimes\ell}D_\epsilon H^{\otimes\ell}$. The input is the all-zero basis state and the measured bit is $t$. Expanding the squarefree polynomial implements $D_\epsilon$ with $m+(3m-1)=4m-1$ CCZ gates and $\epsilon$ single-wire Z gates. In particular, each data wire appears in a CCZ with the measured wire. Counting a Hadamard on each wire as one gate, $U_\epsilon$ has $10m+1+\epsilon$ gates and a uniform gate list of linear length.
 
 The echo $C_\epsilon=U_\epsilon^\dagger Z_t U_\epsilon$ starts and ends with full Hadamard layers. In chronological order, between these layers occur $D_\epsilon$, a full Hadamard layer, $Z_t$, a full Hadamard layer and $D_\epsilon$. Give the wires successive independent labels $x,y,z\in\mathbb F_2^\ell$. Each internal Hadamard contributes the product of its incoming and outgoing labels. The resulting polynomial and amplitude are
 $$
@@ -40,7 +40,7 @@ $$
 $$
 Here $e_t$ selects the measured coordinate. There are $h=2\ell$ internal Hadamards and $N=\ell+h=3\ell$ path variables. We use the unnormalized gap, so the denominator is $2^{\ell+h/2}=2^{2\ell}$. This follows directly from the four layers of matrix entries $\langle u|H^{\otimes\ell}|v\rangle=2^{-\ell/2}(-1)^{u\cdot v}$ and agrees with Montanaro's Proposition 1. [Montanaro, *Quantum circuits and low-degree polynomials over* $\mathbb F_2$, arXiv:1607.08473v1, §2](https://arxiv.org/pdf/1607.08473v1)
 
-On the linear subspace $x_t=z_t=0,\ y=0$, the restriction of $F_\epsilon$ is the sum of $2m$ cubic monomials on disjoint triples of the $x$ and $z$ data variables. The divided-power certificate gives $\Gamma_{2m}(T_{F_\epsilon})\ne0$ in the full $N$-dimensional path space. The lemma gives the claimed lower bound for every nonempty affine quadratic slice. Conversely, fix the $m$ bits $a$ in each of $x,z$. Every cubic term then has degree at most two, including $tL(a)M(b,c)$. These $2m$ coordinates give a partition into $2^{2m}$ quadratic pieces. By cardinality, even a cover allowing overlaps or pieces of different dimensions requires at least this many pieces. The same bound applies to an affine linear-query tree all of whose leaves have quadratic restrictions.
+On the linear subspace $x_t=z_t=0,\ y=0$, the restriction of $F_\epsilon$ is the sum of $2m$ cubic monomials on disjoint triples of the $x$ and $z$ data variables. The divided-power certificate gives $\Gamma_{2m}(T_{F_\epsilon})\ne0$ in the full $N$-dimensional path space. The lemma gives the claimed lower bound for every nonempty affine quadratic slice. Conversely, fix the $m$ bits $a$ in each of $x,z$. Every cubic term then has degree at most two, including $tL(a)M(a,b,c)$. These $2m$ coordinates give a partition into $2^{2m}$ quadratic pieces. By cardinality, even a cover allowing overlaps or pieces of different dimensions requires at least this many pieces. The same bound applies to an affine linear-query tree all of whose leaves have quadratic restrictions. The unabridged echo contains $G=20m+3+2\epsilon$ gates, so the leaf bound is $2^{(G-3-2\epsilon)/10}$, exponential in the gate count.
 
 ## Exact promise and the scope of the bound
 
@@ -48,7 +48,7 @@ Summing over $y$ gives $2^\ell$ precisely when $z=x+e_t$, and zero otherwise. He
 $$
  \langle 0|C_\epsilon|0\rangle
  =2^{-\ell}\sum_x (-1)^{d_\epsilon(x)+d_\epsilon(x+e_t)}
- =\mathbb E_{a,b,c}(-1)^{L(a)M(b,c)+\epsilon}
+ =\mathbb E_{a,b,c}(-1)^{L(a)M(a,b,c)+\epsilon}
  =(-1)^\epsilon/2.
 $$
 The two linear forms are nonzero on disjoint sets of uniformly random bits, so they are independent fair bits. Their product is one with probability $1/4$. Thus $\Pr[U_\epsilon(0)_t=1]=(1-(-1)^\epsilon/2)/2$, giving $1/4$ for $\epsilon=0$ and $3/4$ for $\epsilon=1$. Every data variable can change this phase derivative for a suitable choice of the other variables.
