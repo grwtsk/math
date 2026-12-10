@@ -1,0 +1,39 @@
+# Paired-path phase contraction: source and scope
+
+Local attribution: grwtsk contributors. Continuation of [#1867](https://github.com/grwtsk/math/issues/1867), published foundation at `da39d1af93d01556dd908daa32b6b55236c4b974`. Coordinating verification: [#1877](https://github.com/grwtsk/math/issues/1877). Local consequences, not an external paper adaptation. No novelty or independent human review claim.
+
+**Evidence status:** SOURCE_PROOF_CANDIDATE. Pinned Lean 4.34.1 and Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612. Elaboration, kernel replay, exact elaborated types, transitive axiom audit and full build NOT_RUN. No new axioms or proof placeholders are intentionally introduced. No root import, dependency or CI modification.
+
+## Source path and consumers
+
+- QuantumPathCompiler.lean emits the actual AND/OR/XOR functional program and endpoint/phase filters. The truth tables for H and T are explicit. Its count theorem invokes #1867 with the fresh-variable premise; it does not yet prove that premise for every circuit or the complete circuit amplitude semantics.
+- PhaseChannels.lean transports the original weighted pairs by (u,d) -> (u,u+d), tests endpoint equality using the additive endpoint map, and proves exact partition into signatures. The phase-bit identity is integral, not floating point. The sign-reversing permutation, four one-bit factors, autocorrelation identity and radical energy theorem are candidate proof scripts. The radical theorem explicitly consumes a polarization law and witnesses for nontrivial characters.
+- PhaseChannelCertificates.lean proves common-action range inclusion and rank monotonicity, soundness of linear combinations of necessary survival equations, absolute mass and dyadic cell bounds, proof-bearing exact/unresolved/refined/disjoint-union cells, additive interval and promise separation, and parity bias product and accumulated error.
+
+## Primary mathematical argument
+
+For h Hadamards, a path has h Boolean choices, amplitude 2^(-h/2) omega^r, omega=exp(i*pi/4). All endpoint wires are affine in those choices. T contributes the current affine bit; H contributes four times the product of the old and new bits; CNOT changes the target by XOR. After combining coincident linear forms and removing constants, write r=2g+sum L_j modulo 8, g quadratic modulo 4 with even cross terms, and L_j the remaining odd linear forms. Paired-path acceptance is the normalized sum of omega^(r(u)-r(v)) over equal accepted endpoints. Phase-residue counts give A=N_0-N_4, B=N_1-N_3, p=(A+B sqrt(2))/2^h. The conjugate circuit replaces H by -H and T by T^3, hence both embeddings are probabilities. This analytical bridge is not yet checked in Lean.
+
+Write d=u+v over F2, K=ker E, K0=K intersect ker L, e=Ld. Choose a linear section d_e. The accepted affine space A times K0 has dimension D; each e gives d=d_e+k. By the integral Boolean difference identity, r(u)-r(u+d)=2q_e(y)-|e| mod 8 with q_e=g(u)-g(u+d)+sum e_j L_j(u). Its polarization B_e is symmetric over F2 and affine in e: translation affects only the affine part of g, and the lifted L_j have fixed polarization. Thus W_e=2^(-h) omega^(-|e|) sum_y i^q_e(y). Swapping the original paths preserves e and conjugates W_e, hence W_e is real.
+
+For a quadratic phase q(x,y)=q0(y)+a x+2x M(y), the exact sum over x=0,1 is i^q0(1+i^a(-1)^M). Even a either imposes an affine constraint or cancels; odd a contributes (1+i^a)i^(-a M). For a radical vector z, q(y+z)-q(y)=q(z)-q(0) is even. Difference 2 reverses all signs, so translation cancels the whole sum. Expanding its squared magnitude gives |G|^2=2^D sum_{z in rad B} i^(q(z)-q(0)); the inner sum is either zero or 2^(D-rank B). Therefore |W_e| is zero or 2^(D-h-rank(B_e)/2). The formal radical energy interface leaves the concrete ZMod 4 polarization, character and rank-nullity suppliers explicit.
+
+For an affine signature cell e=e0+span(v_j), let V be the common kernel of B(e0+v_j)-B(e0). Every B agrees on V, so dim B(e0)(V) is a rank lower bound rho. Common radical witnesses impose necessary equations (q_e(z)-q_e(0))/2=0 over F2. In cell coordinates these are quadratic: the translation term of g contributes twice a binary affine form, the e-weighted linear-bit terms have degree at most two modulo four, and the whole difference is even. Linear combinations cancelling the quadratic coefficients yield affine consequences. The code proves the linear-consequence and common-action interfaces; extracting the actual matrices, proving the degree bound and executable elimination correspondence are remaining formal tasks.
+
+A cell of dimension k has at most 2^k signatures, each of magnitude at most 2^(D-h-floor(rho/2)). The cell bound is their product. The certificate type is indexed by the original weight and signature set, with proof of |sum-center|<=radius. Refinement must prove every discarded weight zero, and merge requires disjointness. The root error budget is the sum of unresolved radii, not a probabilistic estimate. A normalized radius 1/32 gives raw error 2^h/32 and separates the 1/3 vs 2/3 promise.
+
+Independent Bernoulli parity combines p,q by p+q-2pq, so biases multiply. If local probabilities lie in [0,1], the parity approximation error is bounded by the sum of local absolute errors, by telescoping the biases of modulus <=1. The source proves this for the scalar parity fold, not a general quantum tensor factorization. Disjoint components plus a final parity fan-in are a sufficient circuit-level condition whose extraction remains to be formalized.
+
+## Hostile controls and complexity boundary
+
+The HTH parity family has 2^n signatures and only two survivors; p=(1-2^(-n/2))/2. The signed expectation gadget HTHTHTHTHTH has five nonzero weights sqrt(2)/4, -1/4, 1/4, -1/4, -sqrt(2)/8. Independent copies can have 5^n nonzero parity signatures with total absolute mass (3/4+3sqrt(2)/8)^n/2. Thus cancellation of zero signatures plus singleton enumeration is not a general polynomial bound. A proof-bearing interval with a large residual is not evidence of a useful approximation. Neither a small per-node arithmetic cost nor a proof that a supplied schedule is sound constructs a polynomial-size schedule.
+
+The previous executable reference (outside this repository) reported 360 Gauss comparisons, 366 exact circuit comparisons, 320 independent CNF counts, 1098 capped runs with 92 inconclusive, 50 parity-factorization comparisons, and altered-certificate rejection. These are prior finite reference results, not new Lean execution, a translation theorem, or independent proof verification.
+
+## Required next formal increments
+
+1. Check these exact files with pinned Lean and strict warnings, fix elaboration, inspect theorem types, replay the kernel and audit transitive axioms.
+2. Prove emitter fresh-variable invariant, full filter equivalence with ordered paths, width/resource counts and amplitude expansion/normalization; connect all phase counts to the verified #1867 rational decision.
+3. Instantiate the general finite radical theorem on actual binary quadratic phases, prove the affine dependence and rank-nullity/cardinality formula, implement/replay quadratic elimination and affine refinement from the source circuit. Establish exact real channel return and rational dyadic endpoints.
+4. Prove the concrete contraction engine's cost in an explicit bit model, including coefficient sizes. The exact logarithmic-signature-rank and independent-factor cases are sufficient conditions. The proof-carrying finite certificate is not yet a polynomial-time certificate producer or a verifier for arbitrary DIMACS.
+5. Open global theorem: for every valid circuit of size m, construct a schedule in uniform polynomial time with polynomial total bit cost and normalized residual <=1/32. No such uniform guarantee is proved. Existence alone without efficient construction does not give P=BQP.
