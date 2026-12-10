@@ -285,7 +285,35 @@ def random_clifford(n, rng, allow_h):
     return gates
 
 
+def small_hierarchy_checks():
+    for n in range(2, 5):
+        dimension = 1 << n
+
+        def center_label(x):
+            return x ^ (1 if x < 4 else 0)
+
+        for j in range(n):
+            # Conjugating X_j gives a basis permutation affine over F_2.
+            action = [center_label(center_label(x) ^ (1 << j)) for x in range(dimension)]
+            shifts = [action[1 << k] ^ action[0] for k in range(n)]
+            for x in range(dimension):
+                y = action[0]
+                for k, shift in enumerate(shifts):
+                    if x & (1 << k):
+                        y ^= shift
+                assert action[x] == y
+            # Conjugating Z_j gives a diagonal quadratic Boolean sign.
+            anf = [(center_label(x) >> j) & 1 for x in range(dimension)]
+            for k in range(n):
+                for x in range(dimension):
+                    if x & (1 << k):
+                        anf[x] ^= anf[x ^ (1 << k)]
+            assert all(not coefficient or bin(x).count("1") <= 2
+                       for x, coefficient in enumerate(anf))
+
+
 def check(cases=48):
+    small_hierarchy_checks()
     rng = Random(70923)
     for i in range(cases):
         n = 2 + i % 4
@@ -350,7 +378,7 @@ def check(cases=48):
     assert select_endpoint(128, inverse(spread), [], spread) == 0
     assert select_endpoint(128, [], center(128, False), []) == 1
     print(f"{cases} full-matrix endpoint checks, one diffuse-frame endpoint, "
-          "96 exact transition checks and two 128-wire calls passed.")
+          "96 exact transition checks, 18 hierarchy checks and two 128-wire calls passed.")
 
 
 if __name__ == "__main__":
