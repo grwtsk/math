@@ -688,4 +688,242 @@ theorem infinitude_of_aggregate (hA : AnalyticSuppliers)
   exact ⟨X, outerDensityLimit + ρ, hb X (by omega), hr X (by omega),
     hd X (by omega), (mul_lt_mul_left hn).mp hnorm⟩
 
+
+/-! ## Exact clipped CRT fibers
+
+December 10 continuation of #1884. The key is the existing ordered
+((n₁,n₂),(d₁,d₂)) label, not a new arithmetic mask. The following candidates
+establish necessity of the common residue class, uniqueness of the row
+parameter, and finite capacities without imposing any Möbius cancellation.
+-/
+
+theorem crtFiber_mem_genuine {X : ℕ} {b : BlockLabel} {θ : CRTKey} {pq : PairLabel}
+    (hp : pq ∈ crtFiber X b θ) :
+    pq ∈ genuinePairs (blockMask X b) (ShiftTwoRadialSource.divisorCutoff X) := by
+  unfold crtFiber corePairs smallGcdPairs at hp
+  exact (Finset.mem_filter.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).1).1
+
+theorem crtFiber_key_eq {X : ℕ} {b : BlockLabel} {θ : CRTKey} {pq : PairLabel}
+    (hp : pq ∈ crtFiber X b θ) : crtKey pq = θ :=
+  (Finset.mem_filter.mp hp).2
+
+/-- A fixed ordered (n₁,n₂,d₁,d₂) fiber contains at most one pair over a
+particular original row m. Cofactors are not free labels. -/
+theorem crtFiber_row_injective (X : ℕ) (b : BlockLabel) (θ : CRTKey) :
+    Set.InjOn (fun pq : PairLabel => row pq.1) {pq | pq ∈ crtFiber X b θ} := by
+  intro p hp q hq hm
+  have hp' := Finset.mem_filter.mp (crtFiber_mem_genuine hp)
+  have hq' := Finset.mem_filter.mp (crtFiber_mem_genuine hq)
+  have hpP := Finset.mem_product.mp hp'.1
+  have hqP := Finset.mem_product.mp hq'.1
+  have hk : crtKey p = crtKey q := (crtFiber_key_eq hp).trans (crtFiber_key_eq hq).symm
+  have hn₁ : nLabel p.1 = nLabel q.1 := congrArg (fun x : CRTKey => x.1.1) hk
+  have hn₂ : nLabel p.2 = nLabel q.2 := congrArg (fun x : CRTKey => x.1.2) hk
+  have hd₁ : p.1.1.2 = q.1.1.2 := congrArg (fun x : CRTKey => x.2.1) hk
+  have hd₂ : p.2.1.2 = q.2.1.2 := congrArg (fun x : CRTKey => x.2.2) hk
+  have hm₂ : row p.2 = row q.2 := hp'.2.1.symm.trans (hm.trans hq'.2.1)
+  exact Prod.ext (port_eq_of_row_column_divisor hpP.1 hqP.1 hm hn₁ hd₁)
+    (port_eq_of_row_column_divisor hpP.2 hqP.2 hm₂ hn₂ hd₂)
+
+/-- The fixed column is odd, so d*u=m*n+2 makes n invertible modulo d.
+Subtract the literal shift two before cancelling n. -/
+theorem row_modEq_of_fixed_labels {I : Finset (ℕ × ℕ)} {D : ℕ} {p q : PortLabel}
+    (hp : p ∈ ports I D) (hq : q ∈ ports I D)
+    (hn : nLabel p = nLabel q) (hd : p.1.2 = q.1.2) (ho : Odd (nLabel p)) :
+    row p ≡ row q [MOD p.1.2] := by
+  have hpRel : p.1.2 * p.2 = row p * nLabel p + 2 :=
+    (mem_ports_properties hp).2.2.2.1
+  have hqRel : q.1.2 * q.2 = row q * nLabel q + 2 :=
+    (mem_ports_properties hq).2.2.2.1
+  rw [← hd, ← hn] at hqRel
+  have hc := (port_coprime_n_d ho hpRel).symm
+  have hprod : row p * nLabel p + 2 ≡ row q * nLabel p + 2 [MOD p.1.2] := by
+    rw [← hpRel, ← hqRel]
+    simp [Nat.ModEq]
+  exact Nat.ModEq.cancel_right_of_coprime hc (Nat.ModEq.add_right_cancel' 2 hprod)
+
+def crtPeriod (θ : CRTKey) : ℕ := Nat.lcm θ.2.1 θ.2.2
+
+theorem crtFiber_period_eq {X : ℕ} {b : BlockLabel} {θ : CRTKey} {p : PairLabel}
+    (hp : p ∈ crtFiber X b θ) : commonPeriod p = crtPeriod θ :=
+  congrArg (fun x : CRTKey => Nat.lcm x.2.1 x.2.2) (crtFiber_key_eq hp)
+
+/-- All surviving rows of an actual CRT fiber lie in a single residue class
+modulo the genuine lcm; this remains true for clipped and singleton fibers. -/
+theorem crtFiber_common_period {X : ℕ} {b : BlockLabel} {θ : CRTKey}
+    {p q : PairLabel} (hp : p ∈ crtFiber X b θ) (hq : q ∈ crtFiber X b θ) :
+    row p.1 ≡ row q.1 [MOD crtPeriod θ] := by
+  have hp' := Finset.mem_filter.mp (crtFiber_mem_genuine hp)
+  have hq' := Finset.mem_filter.mp (crtFiber_mem_genuine hq)
+  have hpP := Finset.mem_product.mp hp'.1
+  have hqP := Finset.mem_product.mp hq'.1
+  have hk : crtKey p = crtKey q := (crtFiber_key_eq hp).trans (crtFiber_key_eq hq).symm
+  have hn₁ : nLabel p.1 = nLabel q.1 := congrArg (fun x : CRTKey => x.1.1) hk
+  have hn₂ : nLabel p.2 = nLabel q.2 := congrArg (fun x : CRTKey => x.1.2) hk
+  have hd₁ : p.1.1.2 = q.1.1.2 := congrArg (fun x : CRTKey => x.2.1) hk
+  have hd₂ : p.2.1.2 = q.2.1.2 := congrArg (fun x : CRTKey => x.2.2) hk
+  have ho₁ : Odd (nLabel p.1) := (block_mem_odd (mem_ports_properties hpP.1).1).2
+  have ho₂ : Odd (nLabel p.2) := (block_mem_odd (mem_ports_properties hpP.2).1).2
+  have h₁ := row_modEq_of_fixed_labels hpP.1 hqP.1 hn₁ hd₁ ho₁
+  have h₂ := row_modEq_of_fixed_labels hpP.2 hqP.2 hn₂ hd₂ ho₂
+  rw [← hp'.2.1, ← hq'.2.1] at h₂
+  have h : row p.1 ≡ row q.1 [MOD commonPeriod p] := Nat.mod_lcm h₁ h₂
+  rw [crtFiber_period_eq hp] at h
+  exact h
+
+/-- On a nonempty fiber the common modulus is positive. -/
+theorem crtPeriod_pos_of_mem {X : ℕ} {b : BlockLabel} {θ : CRTKey} {p : PairLabel}
+    (hp : p ∈ crtFiber X b θ) : 0 < crtPeriod θ := by
+  have hpP := Finset.mem_product.mp (Finset.mem_filter.mp (crtFiber_mem_genuine hp)).1
+  have hd₁ : 1 ≤ p.1.1.2 := (mem_ports_properties hpP.1).2.1
+  have hd₂ : 1 ≤ p.2.1.2 := (mem_ports_properties hpP.2).2.1
+  rw [← crtFiber_period_eq hp]
+  unfold commonPeriod
+  exact Nat.pos_of_ne_zero (Nat.lcm_ne_zero (by omega) (by omega))
+
+/-- The quotient by the genuine lcm is an injective integer index. The
+remainder (canonical residue) is constant on the actual fiber. -/
+theorem crtFiber_quotient_injective (X : ℕ) (b : BlockLabel) (θ : CRTKey) :
+    Set.InjOn (fun pq : PairLabel => row pq.1 / crtPeriod θ)
+      {pq | pq ∈ crtFiber X b θ} := by
+  intro p hp q hq heq
+  have hmod := crtFiber_common_period hp hq
+  exact crtFiber_row_injective X b θ hp hq
+    ((Nat.modEq_iff_eq_of_div_eq heq).mp hmod)
+
+/-- Any proved natural interval enclosing all rows provides this exact
+capacity. It counts only original pairs, not padded CRT lattice points. -/
+theorem crtFiber_card_le_quotient_interval (X : ℕ) (b : BlockLabel) (θ : CRTKey)
+    (a z : ℕ) (hclip : ∀ p ∈ crtFiber X b θ, a ≤ row p.1 ∧ row p.1 ≤ z) :
+    (crtFiber X b θ).card ≤ z / crtPeriod θ + 1 - a / crtPeriod θ := by
+  have hc := Finset.card_le_card_of_injOn (s := crtFiber X b θ)
+    (t := Finset.Icc (a / crtPeriod θ) (z / crtPeriod θ))
+    (fun pq => row pq.1 / crtPeriod θ) (by
+      intro p hp
+      exact Finset.mem_Icc.mpr ⟨Nat.div_le_div_right (hclip p hp).1,
+        Nat.div_le_div_right (hclip p hp).2⟩)
+    (crtFiber_quotient_injective X b θ)
+  simpa using hc
+
+/-- If the enclosing interval is shorter than one lcm step, the actual
+fiber is empty or a singleton. No sign cancellation is inferred. -/
+theorem crtFiber_card_le_one_of_width (X : ℕ) (b : BlockLabel) (θ : CRTKey)
+    (a z : ℕ) (hclip : ∀ p ∈ crtFiber X b θ, a ≤ row p.1 ∧ row p.1 ≤ z)
+    (hwidth : z - a < crtPeriod θ) :
+    (crtFiber X b θ).card ≤ 1 := by
+  apply Finset.card_le_one.mpr
+  intro p hp q hq
+  apply crtFiber_row_injective X b θ hp hq
+  have hp' := hclip p hp
+  have hq' := hclip q hq
+  have hm := crtFiber_common_period hp hq
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with hlt | hlt
+  · have hd := (Nat.modEq_iff_dvd' hlt.le).mp hm
+    have hgap := Nat.le_of_dvd (show 0 < row q.1 - row p.1 by omega) hd
+    omega
+  · have hd := (Nat.modEq_iff_dvd' hlt.le).mp hm.symm
+    have hgap := Nat.le_of_dvd (show 0 < row p.1 - row q.1 by omega) hd
+    omega
+
+/-- Actual row clipping, with the original odd mask and radial endpoints
+unchanged. This supplies a concrete interval for the preceding capacity. -/
+theorem crtFiber_row_dyadic_bounds {X : ℕ} {b : BlockLabel} {θ : CRTKey}
+    {p : PairLabel} (hp : p ∈ crtFiber X b θ) :
+    b.1 ≤ row p.1 ∧ row p.1 < 2 * b.1 := by
+  have hpP := Finset.mem_product.mp (Finset.mem_filter.mp (crtFiber_mem_genuine hp)).1
+  have hI := (mem_ports_properties hpP.1).1
+  exact Finset.mem_Ico.mp (Finset.mem_product.mp (Finset.mem_filter.mp hI).1).1
+
+theorem crtFiber_card_le_dyadic_capacity (X : ℕ) (b : BlockLabel) (θ : CRTKey) :
+    (crtFiber X b θ).card ≤
+      (2 * b.1 - 1) / crtPeriod θ + 1 - b.1 / crtPeriod θ := by
+  apply crtFiber_card_le_quotient_interval
+  intro p hp
+  have h := crtFiber_row_dyadic_bounds hp
+  exact ⟨h.1, by omega⟩
+
+/-- The actual window gives a stronger singleton criterion than the full
+dyadic interval. Either fixed column can supply the clipping width. -/
+theorem crtFiber_row_radial_bounds {X : ℕ} {b : BlockLabel} {θ : CRTKey}
+    {p : PairLabel} (hp : p ∈ crtFiber X b θ) :
+    ((X : ℝ) - windowWidth X < (row p.1 : ℝ) * θ.1.1 ∧
+      (row p.1 : ℝ) * θ.1.1 ≤ X) ∧
+    ((X : ℝ) - windowWidth X < (row p.1 : ℝ) * θ.1.2 ∧
+      (row p.1 : ℝ) * θ.1.2 ≤ X) := by
+  have hp' := Finset.mem_filter.mp (crtFiber_mem_genuine hp)
+  have hpP := Finset.mem_product.mp hp'.1
+  have hI₁ := (mem_ports_properties hpP.1).1
+  have hI₂ := (mem_ports_properties hpP.2).1
+  have hn₁ : nLabel p.1 = θ.1.1 := congrArg (fun x : CRTKey => x.1.1) (crtFiber_key_eq hp)
+  have hn₂ : nLabel p.2 = θ.1.2 := congrArg (fun x : CRTKey => x.1.2) (crtFiber_key_eq hp)
+  have h₁ := (Finset.mem_filter.mp hI₁).2.2.2.2.2
+  have h₂ := (Finset.mem_filter.mp hI₂).2.2.2.2.2
+  have h₁' : (X : ℝ) - windowWidth X < (row p.1 : ℝ) * nLabel p.1 ∧
+      (row p.1 : ℝ) * nLabel p.1 ≤ X := by
+    constructor
+    · exact_mod_cast h₁.1
+    · exact_mod_cast h₁.2
+  have h₂' : (X : ℝ) - windowWidth X < (row p.2 : ℝ) * nLabel p.2 ∧
+      (row p.2 : ℝ) * nLabel p.2 ≤ X := by
+    constructor
+    · exact_mod_cast h₂.1
+    · exact_mod_cast h₂.2
+  rw [hn₁] at h₁'
+  rw [hn₂, ← hp'.2.1] at h₂'
+  exact ⟨h₁', h₂'⟩
+
+/-- A useful form of the singleton obstruction: no two distinct actual
+rows can lie in a clipped window of width at most lcm(d₁,d₂)*n. -/
+theorem crtFiber_card_le_one_of_radial_width (X : ℕ) (b : BlockLabel) (θ : CRTKey)
+    (n : ℕ) (hn : n = θ.1.1 ∨ n = θ.1.2)
+    (hwidth : windowWidth X ≤ (crtPeriod θ : ℝ) * n) :
+    (crtFiber X b θ).card ≤ 1 := by
+  apply Finset.card_le_one.mpr
+  intro p hp q hq
+  apply crtFiber_row_injective X b θ hp hq
+  have hp' := crtFiber_row_radial_bounds hp
+  have hq' := crtFiber_row_radial_bounds hq
+  have hP : (X : ℝ) - windowWidth X < (row p.1 : ℝ) * n ∧
+      (row p.1 : ℝ) * n ≤ X := by
+    rcases hn with h | h
+    · simpa only [h] using hp'.1
+    · simpa only [h] using hp'.2
+  have hQ : (X : ℝ) - windowWidth X < (row q.1 : ℝ) * n ∧
+      (row q.1 : ℝ) * n ≤ X := by
+    rcases hn with h | h
+    · simpa only [h] using hq'.1
+    · simpa only [h] using hq'.2
+  have hm := crtFiber_common_period hp hq
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with hlt | hlt
+  · have hd := (Nat.modEq_iff_dvd' hlt.le).mp hm
+    have hgap := Nat.le_of_dvd (show 0 < row q.1 - row p.1 by omega) hd
+    have hg : crtPeriod θ + row p.1 ≤ row q.1 := by omega
+    have hg' : (crtPeriod θ : ℝ) + row p.1 ≤ row q.1 := by exact_mod_cast hg
+    have hmul := mul_le_mul_of_nonneg_right hg' (Nat.cast_nonneg n : (0 : ℝ) ≤ n)
+    nlinarith [hP.1, hQ.2]
+  · have hd := (Nat.modEq_iff_dvd' hlt.le).mp hm.symm
+    have hgap := Nat.le_of_dvd (show 0 < row p.1 - row q.1 by omega) hd
+    have hg : crtPeriod θ + row q.1 ≤ row p.1 := by omega
+    have hg' : (crtPeriod θ : ℝ) + row q.1 ≤ row p.1 := by exact_mod_cast hg
+    have hmul := mul_le_mul_of_nonneg_right hg' (Nat.cast_nonneg n : (0 : ℝ) ≤ n)
+    nlinarith [hQ.1, hP.2]
+
+theorem crtFiber_card_le_one_of_max_column_width (X : ℕ) (b : BlockLabel) (θ : CRTKey)
+    (hwidth : windowWidth X ≤ (crtPeriod θ : ℝ) * max θ.1.1 θ.1.2) :
+    (crtFiber X b θ).card ≤ 1 := by
+  apply crtFiber_card_le_one_of_radial_width X b θ (max θ.1.1 θ.1.2) _ hwidth
+  rcases le_total θ.1.1 θ.1.2 with h | h
+  · exact Or.inr (max_eq_right h)
+  · exact Or.inl (max_eq_left h)
+
+/-- A singleton's exact signed value is the original pair weight, not zero
+merely because its determinant is nonzero. -/
+theorem singleton_crt_value (X : ℕ) (b : BlockLabel) (θ : CRTKey) (p : PairLabel)
+    (h : crtFiber X b θ = {p}) : crtFiberValue X b θ = pairWeight X p := by
+  change (∑ q ∈ crtFiber X b θ, pairWeight X q) = pairWeight X p
+  rw [h]
+  simp
+
 end GRWTSK.NumberTheory.MultiplicativeNumberTheory.ShiftTwoArithmeticCore
