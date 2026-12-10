@@ -21,23 +21,23 @@ def diagonal(m, epsilon):
     return gates
 
 
-def raw_polynomial(width, diagonal_gates):
+def segment_polynomial(width, internal):
     """Label segments and toggle each gate's ANF monomial following Proposition 1."""
-    hadamards = [("h", q) for q in range(width)]
-    internal = diagonal_gates + hadamards + [("z", 0)] + hadamards + diagonal_gates
     labels = list(range(width))
     next_label = width
     monomials = set()
-    for op, *wires in internal:
+    edges = {}
+    for position, (op, *wires) in enumerate(internal):
         if op == "h":
             wire, = wires
+            edges[position] = labels[wire], next_label
             mask = (1 << labels[wire]) | (1 << next_label)
             labels[wire] = next_label
             next_label += 1
         else:
             mask = sum(1 << labels[wire] for wire in wires)
         monomials.symmetric_difference_update((mask,))
-    return next_label, monomials
+    return next_label, monomials, edges
 
 
 def gate_probability(m, epsilon, gates):
@@ -89,6 +89,82 @@ def restricted_degree(normal, rhs):
     return max(bin(j).count("1") for j, value in enumerate(values) if value)
 
 
+def pad_ccz(internal):
+    padded = []
+    pairs = []
+    for gate in internal:
+        if gate[0] == "ccz":
+            for wire in gate[1:]:
+                pairs.append(len(padded))
+                padded.extend([("h", wire)] * 2)
+        padded.append(gate)
+        if gate[0] == "ccz":
+            for wire in reversed(gate[1:]):
+                pairs.append(len(padded))
+                padded.extend([("h", wire)] * 2)
+    return padded, pairs
+
+
+def unpad(n, terms, edges, pairs):
+    """Apply the delta from each summed character and compact surviving labels."""
+    terms = terms.copy()
+    removed = set()
+    for position in reversed(pairs):
+        a, b = edges[position]
+        mid, c = edges[position + 1]
+        assert mid == b
+        u, v, w = 1 << a, 1 << b, 1 << c
+        incident = {term for term in terms if term & v}
+        assert incident == {u | v, v | w}
+        terms -= incident
+        substituted = set()
+        for term in terms:
+            if term & w:
+                term = (term ^ w) | u
+            substituted.symmetric_difference_update((term,))
+        terms = substituted
+        removed.update((b, c))
+    keep = [i for i in range(n) if i not in removed]
+    return {sum(1 << j for j, i in enumerate(keep) if term & (1 << i)) for term in terms}
+
+
+def transfer_gap(width, internal):
+    """Unnormalized path sum by local matrices on the physical wires."""
+    values = [1] * (1 << width)
+    for op, *wires in internal:
+        if op == "h":
+            bit = 1 << wires[0]
+            for low in range(len(values)):
+                if low & bit == 0:
+                    a, b = values[low], values[low | bit]
+                    values[low], values[low | bit] = a + b, a - b
+        else:
+            mask = sum(1 << w for w in wires)
+            for j in range(len(values)):
+                if (j & mask) == mask:
+                    values[j] = -values[j]
+    return sum(values)
+
+
+def check_padding(width, internal):
+    m = sum(gate[0] == "ccz" for gate in internal)
+    n, raw, _ = segment_polynomial(width, internal)
+    padded, pairs = pad_ccz(internal)
+    pn, terms, edges = segment_polynomial(width, padded)
+    assert pn - n == len(padded) - len(internal) == 12 * m
+    assert len(pairs) == 6 * m
+    triples = [term for term in terms if bin(term).count("1") == 3]
+    occupied = 0
+    for triple in triples:
+        assert occupied & triple == 0
+        occupied |= triple
+    assert len(triples) == m
+    assert unpad(pn, terms, edges, pairs) == raw
+    before = transfer_gap(width, internal)
+    assert transfer_gap(width, padded) == before * (1 << (6 * m))
+    return before
+
+
 def main():
     for m in (1, 2, 3, 4):
         width = 3 * m + 1
@@ -98,7 +174,9 @@ def main():
             probability = gate_probability(m, epsilon, gates)
             assert probability == Fraction(1 + 2 * epsilon, 4)
             if m == 1:
-                n, monomials = raw_polynomial(width, gates)
+                layer = [("h", q) for q in range(width)]
+                internal = gates + layer + [("z", 0)] + layer + gates
+                n, monomials, _ = segment_polynomial(width, internal)
                 assert n == 3 * width
                 gap = 0
                 for point in range(1 << n):
@@ -109,11 +187,18 @@ def main():
                     assert value == expected
                     gap += 1 - 2 * value
                 assert Fraction(gap, 1 << (2 * width)) == 1 - 2 * probability
+                assert check_padding(width, internal) == gap
+    # Duplicate CCZs can cancel in the original ANF; interleaved non-diagonal
+    # gates and shared operands change when two segment labels can coincide.
+    fragment = [("ccz", 0, 1, 2), ("cz", 1, 3), ("ccz", 0, 1, 2),
+                ("h", 1), ("ccz", 1, 2, 3), ("h", 0)]
+    check_padding(4, fragment + [("z", 0)] + list(reversed(fragment)))
+    check_padding(1, [("h", 0), ("z", 0), ("h", 0)])
     for normal in range(1, 64):
         for rhs in (0, 1):
             assert restricted_degree(normal, rhs) == 3
     print("8 exact circuit probabilities, 8192 raw phase values, "
-          "2 normalized gaps, and 126 affine hyperplane degrees verified.")
+          "2 normalized gaps, 126 affine hyperplane degrees, and 4 padding round trips verified.")
 
 
 if __name__ == "__main__":
