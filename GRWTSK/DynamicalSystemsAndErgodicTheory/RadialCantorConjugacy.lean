@@ -73,25 +73,37 @@ theorem bitBranch_survivor (b : Bool) {y : ℝ} (hy : RealSurvivor y) :
     RealSurvivor (bitBranch b y) :=
   branchAt_survivor _ hy
 
-/-- Every finite binary word extends to the itinerary of a real survivor. -/
-theorem exists_real_prefix (n : ℕ) (s : Binary) :
-    ∃ x : ℝ, RealSurvivor x ∧ ∀ k < n, realItinerary x k = s k := by
+/-- Finite inverse-branch decoder, with the fixed point beta as terminal seed. -/
+def prefixApprox : ℕ → Binary → ℝ
+  | 0, _ => beta
+  | n + 1, s => bitBranch (s 0) (prefixApprox n (shift s))
+
+theorem prefixApprox_spec (n : ℕ) (s : Binary) :
+    RealSurvivor (prefixApprox n s) ∧
+      ∀ k < n, realItinerary (prefixApprox n s) k = s k := by
   induction n generalizing s with
   | zero =>
-    refine ⟨beta, realSurvivor_beta, ?_⟩
+    refine ⟨realSurvivor_beta, ?_⟩
     intro k hk
     omega
   | succ n ih =>
-    obtain ⟨y, hy, hp⟩ := ih (shift s)
-    let x := bitBranch (s 0) y
-    have hstep : x ^ 2 - 3 = y := bitBranch_step _ _ (realSurvivor_mem_interval hy)
-    refine ⟨x, bitBranch_survivor _ hy, ?_⟩
+    obtain ⟨hy, hp⟩ := ih (shift s)
+    have hyI := realSurvivor_mem_interval hy
+    have hstep := bitBranch_step (s 0) (prefixApprox n (shift s)) hyI
+    change RealSurvivor (bitBranch (s 0) (prefixApprox n (shift s))) ∧
+      ∀ k < n + 1, realItinerary (bitBranch (s 0) (prefixApprox n (shift s))) k = s k
+    refine ⟨bitBranch_survivor _ hy, ?_⟩
     intro k hk
     cases k with
-    | zero => exact bitBranch_first _ _ (realSurvivor_mem_interval hy)
+    | zero => exact bitBranch_first _ _ hyI
     | succ k =>
       rw [realItinerary_succ, hstep]
       exact hp k (by omega)
+
+/-- Every finite binary word extends to the itinerary of a real survivor. -/
+theorem exists_real_prefix (n : ℕ) (s : Binary) :
+    ∃ x : ℝ, RealSurvivor x ∧ ∀ k < n, realItinerary x k = s k :=
+  ⟨prefixApprox n s, prefixApprox_spec n s⟩
 
 theorem branchAt_eq_of_first_bit {x y : ℝ}
     (h : realItinerary x 0 = realItinerary y 0) :
@@ -119,7 +131,7 @@ theorem real_prefix_bound (n : ℕ) {x y : ℝ}
     have ht : ∀ k < n, realItinerary (x ^ 2 - 3) k =
         realItinerary (y ^ 2 - 3) k := by
       intro k hk
-      rw [← realItinerary_succ, ← realItinerary_succ]
+      rw [← realItinerary_succ x k, ← realItinerary_succ y k]
       exact hp (k + 1) (by omega)
     have hd := ih hxq hyq ht
     have hby : branchAt x (y ^ 2 - 3) = y := by
@@ -258,6 +270,17 @@ def itineraryHomeomorph : Frontier ≃ₜ Binary := by
 
 theorem itineraryHomeomorph_apply (z : Frontier) :
     itineraryHomeomorph z = itinerary z := rfl
+
+/-- The decoder error is certified uniformly in the entire infinite tail. -/
+theorem inverse_prefix_bound (s : Binary) (n : ℕ) :
+    |(itineraryHomeomorph.symm s).val.re - prefixApprox n s| ≤
+      2 * beta * contraction ^ n := by
+  have hcode : itinerary (itineraryHomeomorph.symm s) = s := by
+    rw [← itineraryHomeomorph_apply, Homeomorph.apply_symm_apply]
+  have hp := prefixApprox_spec n s
+  apply real_prefix_bound n (frontier_survivor _) hp.1
+  intro k hk
+  exact (congrFun hcode k).trans (hp.2 k hk).symm
 
 /-- The actual escape frontier of z² - 3 is conjugate to the full
 one-sided binary shift via its sign itinerary. -/
