@@ -4,7 +4,6 @@ Released under the MIT license as described in the file LICENSE.
 Authors: grwtsk contributors
 -/
 import GRWTSK.FieldTheoryAndPolynomials.PolynomialForestNetwork
-import Mathlib.Tactic
 
 /-!
 # Sparse weighted route sums on a finite height-ordered network
@@ -15,8 +14,8 @@ The exponential expansion is a specification, not the evaluation algorithm.
 The table uses each predecessor entry once per edge and one append per vertex.
 Arithmetic operations are counted separately from representation/bit costs.
 
-Source candidate: elaboration, kernel replay, axiom audit and independent
-review NOT_RUN. See PositiveHeightRouteSum.md.
+Source provenance, the complete analytic argument, and the exact observed
+verification scope are recorded in PositiveHeightRouteSum.md.
 -/
 
 set_option autoImplicit false
@@ -114,7 +113,7 @@ theorem table_correct (rows : Rows R) (s k : Nat) :
     · subst v
       have hnew : lookup (table rows s (k + 1)) k =
           seed s k + rowValue (fun i => lookup (table rows s k) i) (rows k) := by
-        simp [table, lookup, Array.getElem?_push, hs]
+        simp only [table, lookup, Array.getElem?_push, hs, ↓reduceIte, Option.getD_some]
       rw [hnew, routeWeights_sum_step]
       rw [rowValue_congr (rows k) _ _ ih]
     · have hlt : v < k := by omega
@@ -188,8 +187,11 @@ theorem positive_sum_iff (xs : List ℝ) (h : ∀ x ∈ xs, 0 < x) :
   | cons x xs =>
     have hx : 0 < x := h x (by simp)
     have ht : 0 ≤ xs.sum := list_sum_nonneg xs (fun y hy => (h y (by simp [hy])).le)
-    simp only [List.sum_cons, List.cons_ne_nil, iff_true]
-    exact add_pos_of_pos_of_nonneg hx ht
+    constructor
+    · intro _ hnil
+      cases hnil
+    · intro _
+      exact add_pos_of_pos_of_nonneg hx ht
 
 /-- R19. Positive traversal makes a positive evaluated residue equivalent
 to existence of a route occurrence in the reference expansion. -/
@@ -240,18 +242,18 @@ theorem encodeRows_pos (H : Fin n → ℝ) (hH : HeightIncreasing H)
     ∀ v e, e ∈ encodeRows H hH ho score incoming v → 0 < e.2 := by
   intro v e he
   by_cases hv : v < n
-  · rw [encodeRows, dif_pos hv] at he
+  · rw [encodeRows, dite_eq_left hv] at he
     obtain ⟨d, _, rfl⟩ := List.mem_map.mp he
     exact Real.exp_pos _
   · simp [encodeRows, hv] at he
 
 /-- R26. The empty typed route exists precisely at the source. -/
-def pathSeed (s v : Fin n) : List (Path s v) :=
-  if h : s = v then by subst v; exact [Path.nil] else []
+def pathSeed (s v : Fin n) : List (Quiver.Path s v) :=
+  if h : s = v then by subst v; exact [Quiver.Path.nil] else []
 
 /-- R27. Reference enumeration of actual typed paths by their last edge. -/
 def typedPaths (H : Fin n → ℝ) (hH : HeightIncreasing H) (ho : Monotone H)
-    (incoming : Incoming n) (s v : Fin n) : List (Path s v) :=
+    (incoming : Incoming n) (s v : Fin n) : List (Quiver.Path s v) :=
   pathSeed s v ++ (incoming v).flatMap (fun e =>
     (typedPaths H hH ho incoming s e.1).map (fun p => p.cons e.2))
 termination_by v.val
@@ -262,7 +264,7 @@ every admitted typed edge. Completeness is an explicit input obligation. -/
 theorem typedPaths_complete (H : Fin n → ℝ) (hH : HeightIncreasing H)
     (ho : Monotone H) (incoming : Incoming n)
     (covers : ∀ (v : Fin n) (e : Σ i : Fin n, i ⟶ v), e ∈ incoming v)
-    {s v : Fin n} (p : Path s v) :
+    {s v : Fin n} (p : Quiver.Path s v) :
     p ∈ typedPaths H hH ho incoming s v := by
   induction p with
   | nil =>
@@ -301,12 +303,13 @@ theorem typedPaths_weights (H : Fin n → ℝ) (hH : HeightIncreasing H)
       intro j hj
       rw [typedPaths, routeWeights, List.map_append, pathSeed_weights]
       congr 1
-      rw [List.map_flatMap, encodeRows, dif_pos j.isLt, List.flatMap_map]
+      rw [List.map_flatMap, encodeRows, dite_eq_left j.isLt, List.flatMap_map]
       apply congrArg (fun f : (Σ i : Fin n, i ⟶ j) → List ℝ => (incoming j).flatMap f)
       funext e
       have hlt : e.1.val < k := by
         rw [← hj]
         exact rank_lt H hH ho e.2
+      simp only [encodeEdge]
       rw [List.map_map, ← ih e.1.val hlt e.1 rfl, List.map_map]
       apply List.map_congr_left
       intro p _
@@ -325,7 +328,7 @@ theorem typed_table_correct (H : Fin n → ℝ) (hH : HeightIncreasing H)
 
 /-- R32. Every route has length at most its endpoint index difference. -/
 theorem path_length_le_rank (H : Fin n → ℝ) (hH : HeightIncreasing H)
-    (ho : Monotone H) {s v : Fin n} (p : Path s v) :
+    (ho : Monotone H) {s v : Fin n} (p : Quiver.Path s v) :
     s.val + p.length ≤ v.val := by
   induction p with
   | nil => simp
@@ -344,6 +347,7 @@ variable {I : Type} {V : I → Type} {Kind : Type} {Boundary : Kind → Type}
 
 /-- R33. Reindex a supplied finite inventory of polynomial-forest states
 without discarding the actual edge/bridge witness type. -/
+@[instance_reducible]
 def forestQuiver (F : ForestData I V)
     (N : ExternalPortFibers.Interface (State V) Kind Boundary) (W : ExternalPortFibers.Wiring N)
     {n : Nat} (vertex : Fin n → State V) : Quiver (Fin n) where
@@ -375,5 +379,72 @@ theorem example_sum : lookup (table exampleRows 0 3) 2 = 27 := by decide
 theorem example_work : arithmeticWork exampleRows 3 = 11 := by decide
 
 end Diagnostic
+
+section CountedEvaluation
+
+variable {R : Type u} [Semiring R]
+
+/-- R38. Instrument the actual row evaluator with one multiplication and one
+addition for each incoming occurrence. Counter arithmetic is outside this model. -/
+def rowWithWork {v : Nat} (f : Nat → R) : List (Fin v × R) → R × Nat
+  | [] => (0, 0)
+  | e :: es =>
+    let tail := rowWithWork f es
+    (f e.1.val * e.2 + tail.1, tail.2 + 2)
+
+/-- R39. Instrumentation preserves the row value and counts its scalar operations. -/
+theorem rowWithWork_eq {v : Nat} (f : Nat → R) (es : List (Fin v × R)) :
+    rowWithWork f es = (rowValue f es, 2 * es.length) := by
+  induction es with
+  | nil => rfl
+  | cons e es ih =>
+    simp only [rowWithWork, ih, rowValue, List.length_cons]
+    congr 1
+
+/-- R40. The sparse table with a scalar-operation counter attached to each row.
+It calls neither reference route enumeration. -/
+def tableWithWork (rows : Rows R) (s : Nat) : Nat → Array R × Nat
+  | 0 => (#[], 0)
+  | k + 1 =>
+    let prior := tableWithWork rows s k
+    let next := rowWithWork (fun i => lookup prior.1 i) (rows k)
+    (prior.1.push (seed s k + next.1), prior.2 + next.2 + 1)
+
+/-- R41. The counted implementation has the same output as the uninstrumented
+algorithm and exactly the declared arithmetic cost. -/
+theorem tableWithWork_eq (rows : Rows R) (s k : Nat) :
+    tableWithWork rows s k = (table rows s k, arithmeticWork rows k) := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    simp only [tableWithWork, ih, rowWithWork_eq, table, arithmeticWork]
+    congr 1
+    omega
+
+/-- R42. A single run computes every requested prefix entry and counts exactly
+one scalar addition per vertex and two scalar operations per edge occurrence. -/
+theorem tableWithWork_correct (rows : Rows R) (s k : Nat) :
+    (∀ v, v < k → lookup (tableWithWork rows s k).1 v =
+      (routeWeights rows s v).sum) ∧
+    (tableWithWork rows s k).2 = k + 2 * edgeCount rows k := by
+  rw [tableWithWork_eq]
+  exact ⟨table_correct rows s k, arithmeticWork_eq rows k⟩
+
+end CountedEvaluation
+
+section EqualWeightDiagnostic
+
+/-- R43. Equal encoded pairs remain two different incoming occurrences. -/
+def equalWeightRows : Rows Nat
+  | 0 => []
+  | 1 => [(⟨0, by decide⟩, 2), (⟨0, by decide⟩, 2)]
+  | _ => []
+
+/-- R44. Both equal-weight occurrences contribute, and both are charged. -/
+theorem equalWeight_sum_and_work :
+    lookup (tableWithWork equalWeightRows 0 2).1 1 = 4 ∧
+      (tableWithWork equalWeightRows 0 2).2 = 6 := by decide
+
+end EqualWeightDiagnostic
 
 end GRWTSK.Combinatorics.PositiveHeightRouteSum
