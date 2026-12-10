@@ -43,6 +43,38 @@ If every column of $B$ has width at most $s$, its missing entries relative to ea
 
 The promise admits a one-sparse approximation $\Pi$ at its prescribed error. The proof uses exact zeros and a normalized projected branch, and establishes a representation bound for this gate family. It gives no time lower bound for reading its source or selecting its endpoint. The stabilizer overlap and borrowed-wire synthesis are prior results. The combination with the range of a rank-two perturbation is the local argument here. Priority and independent external review are unassessed.
 
+## Both endpoints with infinite-order gate words
+
+A second construction realizes the same two exact support lower bounds for **each** endpoint, with an infinite-order unitary in both cases. Add one marker to the work register. The vectors $v_0,v_1$ again have all work zero and tag $|-\rangle$. Write $R_z=I-2|z\rangle\langle z|$ for a unit vector $z$, and choose a spectator $z$ equal to $v_0$ except that its marker is one. In particular $\Pi=R_{v_0}R_{v_1}$.
+
+Define a new $W$ by applying $H$ on all $k$ flags, flipping the target when all flags and the marker are zero, and undoing those flag Hadamards. For each data qubit apply $H$, then $T$ controlled jointly on first flag one and marker zero, then $H$. For this middle gate, toggle scratch conditioned on the first flag, the negative marker control and the data bit, apply $T$ to scratch, and repeat the toggle. The previous borrowed-bit construction implements that toggle and the target flip. All borrowed bits are restored on every input. Scratch starts clean in $v_0,v_1,z$. On $z$ the control is disabled and $Wz=z$.
+
+Put $p=2^{-k}$, $w_b=Wv_b$. Immediately before the data gates the flag and target state on this input is
+
+$$
+ |0^k\rangle|b\rangle+p\sum_f|f\rangle(|1-b\rangle-|b\rangle).
+$$
+
+In particular $\langle v_b,w_b\rangle=1-p$ and $\langle v_{1-b},w_b\rangle=p$. The branch where the first flag is one has squared norm $p$. Its normalized state consists of the data $|u\rangle^{\otimes m}$ and stabilizer ancillas, now with target $|-\rangle$ up to a global sign. Marker and scratch remain zero in this branch.
+
+For either choice $b$, use the full-space native word for
+
+$$
+ F_b=(R_{v_0}R_z)W(R_{v_b}R_z)W^\dagger=R_{v_0}R_{w_b}.
+$$
+
+For the equality, $Wz=z$ and $w_b\perp z$ imply that the two spectator reflections cancel. To implement a balanced factor $R_{v_i}R_z$, first apply $H$ on the tag. The two marked vectors are then distinct computational addresses. A reversible affine transformation sends them to zero and a single standard coordinate vector: translate the first to zero, select one nonzero bit of the difference, and clear its other nonzero bits with CNOTs. Phase-flip the zero address on the remaining wires using that freed coordinate as a borrowed bit. Undo the affine transformation and the tag Hadamard. This implements both marks on the entire Hilbert space with the same polynomial gate bound. Introducing the balanced factors avoids any requirement for a full-width phase flip at one isolated address.
+
+Let $\alpha_b=\langle v_0,w_b\rangle$, equal to $1-p$ for $b=0$ and $p$ for $b=1$. Multiplication on the left by $R_{v_0}$ turns $F_b-I$ and $F_b-\Pi$ into differences of distinct line reflections. Both ranks are exactly two. Moreover
+
+$$
+ \|F_b-\Pi^b\|_{\rm op}=2\sqrt{1-(1-p)^2}<\sqrt{8p}.
+$$
+
+Taking $k\ge7$ gives the $1/4$ promise, and $k\ge2r+3$ gives error less than $2^{-r}$. The range of $F_b-I$ is $\operatorname{span}(v_0,w_b)$: the product acts as the identity on its orthogonal complement, preserves the span, and the defect has rank two. On that span the determinant is one and the trace is $4\alpha_b^2-2$, by expanding the product of the two line reflections. For $k\ge2$ this rational trace has reduced denominator $2^{2k-2}$ because $\alpha_b$ has odd numerator over $2^k$. If $F_b$ had finite order its two active eigenvalues would be roots of unity and their sum would be a rational algebraic integer, hence an integer. This proves infinite order on both sides.
+
+Finally $\|F_b-I\|_F^2=8(1-\alpha_b^2)\le8$. The two-column range proof above uses $w_b\in\operatorname{ran}(F_b-I)$, its nonzero projected product branch, and this upper bound on the Frobenius defect. It therefore gives $s\ge a^{-2m}/4-1$ in a common Clifford frame and $s\ge a^{-2m}/12$ with independent Clifford flanks, for both $b=0$ and $b=1$. The descriptions explicitly specify $b$ and are uniform in $m,k,b$; these examples isolate the exact representation requirement even on nonperiodic families approaching either known endpoint.
+
 ## Verification
 
-The accompanying fixture compared all 20,480 entries of two completed native gate words (64 and 128 dimensions) with the rank-two formula in exact cyclotomic arithmetic. It checked both distinguished vectors and the projected branch also at $k=10,m=2$, including the squared operator-distance constant. The all-Clifford and all-width bounds are analytic. Lean elaboration, fresh kernel replay and axiom auditing for this construction are `NOT_RUN`. [Verification fixture](../../../verification/sparse_endpoint_magic_obstruction.py)
+The accompanying fixture compared all 20,480 entries of two completed native gate words (64 and 128 dimensions) with the rank-two formula in exact cyclotomic arithmetic. It checked both distinguished vectors and the projected branch also at $k=10,m=2$, including the squared operator-distance constant. For the infinite-order extension it also compared all 163,840 entries of four complete words (both bits at dimensions 128 and 256), and checked both branch vectors, the spectator and the trace denominator at $k=7,m=1$. The all-Clifford and all-width bounds are analytic. Lean elaboration, fresh kernel replay and axiom auditing for this construction are `NOT_RUN`. [Verification fixture](../../../verification/sparse_endpoint_magic_obstruction.py)

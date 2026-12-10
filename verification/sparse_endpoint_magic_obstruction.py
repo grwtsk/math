@@ -130,6 +130,90 @@ def check(k, m, full):
     return dim ** 2 if full else 0
 
 
+def balanced_marks(b, marker, target, tag):
+    # After H on tag and translating the first mark to zero, the second
+    # differs only at marker and, when b=1, at target. Free the marker.
+    translate = [('X', tag)] + ([('X', target)] if b else [])
+    clear = [('CNOT', marker, target)] if b else []
+    other = tuple(w for w in range(tag + 1) if w != marker)
+    basis = [('H', tag)] + translate + clear
+    return basis + zero_reflection(other, marker) + basis[::-1]
+
+
+def both_endpoint_words(k, m, b):
+    flags = tuple(range(k))
+    scratch, marker, target, tag = range(k + m, k + m + 4)
+    flag_h = [('H', f) for f in flags]
+    zero_controls = (*flags, marker)
+    invert = [('X', wire) for wire in zero_controls]
+    w = flag_h + invert + mcx(zero_controls, target, tag) + invert + flag_h
+    for data in range(k, k + m):
+        toggle = [('X', marker)] + mcx((0, marker, data), scratch, tag) + [('X', marker)]
+        w += [('H', data)] + toggle + [('T', scratch)] + toggle + [('H', data)]
+    inverse = [g for g in reversed(w) for _ in range(7 if g[0] == 'T' else 1)]
+    endpoint = inverse + balanced_marks(b, marker, target, tag) + w + balanced_marks(0, marker, target, tag)
+    return w, endpoint
+
+
+def check_both(k, m, b, full):
+    w, endpoint = both_endpoint_words(k, m, b)
+    flags = 1 << k
+    denom = flags * (1 << m)
+    scratch, marker, target, tag = range(k + m, k + m + 4)
+    dim = 1 << (tag + 1)
+    initial = {b << target: ONE, (b << target) | (1 << tag): scale(ONE, -1)}
+    spectator = {1 << marker: ONE, (1 << marker) | (1 << tag): scale(ONE, -1)}
+    fixed, norm = run(w, spectator)
+    assert fixed == {i: scale(x, norm) for i, x in spectator.items()}
+
+    expected = {}
+    branch_norm = ZERO
+    for i in range(dim):
+        if i & ((1 << marker) | (1 << scratch)):
+            continue
+        f = i % flags
+        data = (i >> k) % (1 << m)
+        same = (i >> target) % 2 == b
+        sign = -1 if same else 1
+        if f & 1:
+            value = scale(data_amplitude(m, bin(data).count('1')), sign)
+            branch_norm = add(branch_norm, product(value, conjugate(value)))
+        elif data == 0:
+            value = scale(ONE, ((flags if f == 0 and same else 0) + sign) * (1 << m))
+        else:
+            continue
+        if value != ZERO:
+            expected[i] = scale(value, -1 if i & (1 << tag) else 1)
+    actual, norm = run(w, initial)
+    assert actual.keys() == expected.keys()
+    assert all(scale(x, denom) == scale(expected[i], norm) for i, x in actual.items())
+    assert scale(branch_norm, flags) == scale(ONE, 2 * denom ** 2)
+    p = Fraction(1, flags)
+    alpha = Fraction(expected[0][0], denom)
+    assert alpha == (p if b else 1 - p)
+    assert Fraction(expected[1 << target][0], denom) == (1 - p if b else p)
+    trace = 4 * alpha ** 2 - 2
+    assert trace.denominator == 2 ** (2 * k - 2)
+    if k >= 7:
+        assert 4 * (1 - (1 - p) ** 2) < Fraction(1, 16)
+
+    if full:
+        for j in range(dim):
+            actual, norm = run(endpoint, {j: ONE})
+            conjugate_col = conjugate(expected.get(j, ZERO))
+            for i in range(dim):
+                # Left reflection R_v0 swaps these two addresses exactly.
+                row = i ^ (1 << tag) if i in (0, 1 << tag) else i
+                diagonal = denom ** 2 if row == j else 0
+                outer = product(expected.get(row, ZERO), conjugate_col)
+                entry = add(scale(ONE, diagonal), scale(outer, -1))
+                assert scale(actual.get(i, ZERO), denom ** 2) == scale(entry, norm)
+    return dim ** 2 if full else 0
+
+
 if __name__ == '__main__':
     entries = sum(check(k, m, full) for k, m, full in [(2, 1, True), (2, 2, True), (10, 2, False)])
     print(f'Checked {entries} exact endpoint entries and both distinguished vectors at three widths.')
+    entries = sum(check_both(k, 1, b, full) for k, full in [(2, True), (3, True), (7, False)]
+                 for b in (0, 1))
+    print(f'Checked {entries} exact entries of the infinite-order words across both endpoints.')
