@@ -59,6 +59,82 @@ def check_progression(q, length):
             assert e in (distance, -distance % q)
 
 
+def circle_distance(a, b, modulus):
+    diff = (a - b) % modulus
+    return min(diff, modulus - diff)
+
+
+def anchors_for(q):
+    return [(2 * j * q + 32) // 64 % q for j in range(32)]
+
+
+def possible_winners(x, q, anchors):
+    # In units of 1/(8K), each reported overlap can differ by at most K.
+    # A winner's upper endpoint must reach every competitor's lower endpoint.
+    k = (q - 1) // 2
+    scores = [8 * (k - circle_distance(x, a, q)) for a in anchors]
+    best_lower = max(scores) - k
+    return [a for a, score in zip(anchors, scores) if score + k >= best_lower]
+
+
+def lift_candidates(q, coarse):
+    # Enumerate every possible winning-anchor choice, merging identical lifts.
+    candidates = set(coarse[-1])
+    denominator = q
+    for winners in reversed(coarse[:-1]):
+        next_candidates = set()
+        for t in candidates:
+            for a in winners:
+                center = a * (2 * denominator // q)
+                d0 = circle_distance(t, center, 2 * denominator)
+                d1 = circle_distance(t + denominator, center, 2 * denominator)
+                assert d0 != d1
+                next_candidates.add(t if d0 < d1 else t + denominator)
+        candidates = next_candidates
+        denominator *= 2
+    return {(2 * t * q + denominator) // (2 * denominator) % q for t in candidates}
+
+
+def test_adversarial(q, exponents):
+    anchors = anchors_for(q)
+    n = (q - 1).bit_length()
+    for x in exponents:
+        residues = [(x << i) % q for i in range(n + 1)]
+        coarse = [possible_winners(r, q, anchors) for r in residues]
+        for r, winners in zip(residues, coarse):
+            assert all(6 * circle_distance(r, a, q) < q for a in winners)
+        assert lift_candidates(q, coarse) == {x}
+
+
+def test_dyadic_oracle(p, q):
+    from log_bit_spectral_recovery import subgroup
+
+    g, labels = subgroup(p, q)
+    k = (q - 1) // 2
+    anchors = anchors_for(q)
+    n = (q - 1).bit_length()
+    # A single fixed table of dyadics per group, rounding in opposite directions
+    # on different public residues. The decoder sees only this table's responses.
+    numerators = {}
+    for e, y in enumerate(labels):
+        exact_eighths = 8 * (k - min(e, q - e))
+        value = (exact_eighths + (k - 1 if y % 2 else 0)) // k
+        assert abs(k * value - exact_eighths) <= k
+        numerators[y] = value
+    for x, h in enumerate(labels):
+        powers = [h]
+        for _ in range(n):
+            powers.append(pow(powers[-1], 2, p))
+        shifts = [pow(g, -a, p) for a in anchors]
+        queries = [[v * shift % p for shift in shifts] for v in powers]
+        coarse = []
+        for row in queries:
+            outputs = [numerators[y] for y in row]
+            coarse.append([anchors[outputs.index(max(outputs))]])
+        answer, = lift_candidates(q, coarse)
+        assert answer == x and pow(g, answer, p) == h
+
+
 if __name__ == '__main__':
     subsets = 0
     for q in (3, 5, 7, 11):
@@ -72,3 +148,11 @@ if __name__ == '__main__':
             check_progression(q, length)
             progressions += 1
     print(f'Checked {subsets} nonempty subsets and {progressions} progression lengths exactly.')
+    groups = [(149, 37), (167, 83), (107, 53), (389, 97)]
+    for p, q in groups:
+        test_adversarial(q, range(q))
+        test_dyadic_oracle(p, q)
+    q = (1 << 61) - 1
+    test_adversarial(q, [0, 1, q // 3, q // 2, q - 1])
+    print(f'Exhausted all admissible anchor winners for {sum(q for _, q in groups)} small exponents '
+          'and 5 exponents at 61-bit order; checked 4 fixed dyadic field oracles.')
