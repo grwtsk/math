@@ -1,0 +1,98 @@
+{
+  "proposals": [
+    "(20 * 2) - (2 * 10)\n",
+    "20 2 * 2 10 * -\n",
+    "3 5 *\n",
+    "400 8 /\n"
+  ],
+  "results": [
+    "Missing right operand",
+    {
+      "attempts": [
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "body": "set_option maxRecDepth 8192 in decide +kernel",
+          "candidate_sha256": "0ce0d24125ecb5243e12a8cac35e722ab513ce4cf5b63d35793d2600f87ae5a5",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "checkpoint": "ed209c3077e143634122c4ec41801501b7ddbbb13657cf69e639adab3a56fcd2",
+      "compiler": {
+        "c": "int answer(void) { return ((20 * 2) - (2 * 10)); }\n",
+        "circuit": "width 32\nx 2\nx 4\n",
+        "id": "test/45",
+        "llvm": "define i32 @answer() {\nb0:\n  %r1 = add i32 0, 20\n  %r2 = add i32 0, 2\n  %r3 = mul i32 %r1, %r2\n  %r4 = add i32 0, 2\n  %r5 = add i32 0, 10\n  %r6 = mul i32 %r4, %r5\n  %r7 = sub i32 %r3, %r6\n  ret i32 %r7\n}\n",
+        "math_revision": "67de56c9d30fd13364d49cc359c17903627178c6",
+        "postfix": "20 2 * 2 10 * -",
+        "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[32];\ncreg c[32];\nx q[2];\nx q[4];\nmeasure q -> c;\n",
+        "question_sha256": "0c68e6790fdc82122a6bd073e5445c7d18884f0d52e244b36e2e414d4bafc243",
+        "stage2_sha256": "7159d135755bb5b1dd463669185a3831690f8a363f74dd1ce0ea9e4332722925"
+      },
+      "lean": "import GRWTSK.ComputerScience.CompilerVerification.GradeSchool\n\nset_option autoImplicit false\n\ntheorem candidate : GRWTSK.GradeSchool.certified (((20 : Int) * (2 : Int)) - ((2 : Int) * (10 : Int))) (20) \"define i32 @answer() {\\nb0:\\n  %r1 = add i32 0, 20\\n  %r2 = add i32 0, 2\\n  %r3 = mul i32 %r1, %r2\\n  %r4 = add i32 0, 2\\n  %r5 = add i32 0, 10\\n  %r6 = mul i32 %r4, %r5\\n  %r7 = sub i32 %r3, %r6\\n  ret i32 %r7\\n}\\n\" \"OPENQASM 2.0;\\ninclude \\\"qelib1.inc\\\";\\nqreg q[32];\\ncreg c[32];\\nx q[2];\\nx q[4];\\nmeasure q -> c;\\n\" = true := by\n  set_option maxRecDepth 8192 in decide +kernel\n",
+      "statement": "theorem candidate : GRWTSK.GradeSchool.certified (((20 : Int) * (2 : Int)) - ((2 : Int) * (10 : Int))) (20) \"define i32 @answer() {\\nb0:\\n  %r1 = add i32 0, 20\\n  %r2 = add i32 0, 2\\n  %r3 = mul i32 %r1, %r2\\n  %r4 = add i32 0, 2\\n  %r5 = add i32 0, 10\\n  %r6 = mul i32 %r4, %r5\\n  %r7 = sub i32 %r3, %r6\\n  ret i32 %r7\\n}\\n\" \"OPENQASM 2.0;\\ninclude \\\"qelib1.inc\\\";\\nqreg q[32];\\ncreg c[32];\\nx q[2];\\nx q[4];\\nmeasure q -> c;\\n\" = true"
+    },
+    {
+      "attempts": [
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "body": "set_option maxRecDepth 8192 in decide +kernel",
+          "candidate_sha256": "653f4d67e40e151bb466e7260581474867b7059c2f3135a480f14d846959d6ea",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "checkpoint": "ed209c3077e143634122c4ec41801501b7ddbbb13657cf69e639adab3a56fcd2",
+      "compiler": {
+        "c": "int answer(void) { return (3 * 5); }\n",
+        "circuit": "width 32\nx 0\nx 1\nx 2\nx 3\n",
+        "id": "test/176",
+        "llvm": "define i32 @answer() {\nb0:\n  %r1 = add i32 0, 3\n  %r2 = add i32 0, 5\n  %r3 = mul i32 %r1, %r2\n  ret i32 %r3\n}\n",
+        "math_revision": "67de56c9d30fd13364d49cc359c17903627178c6",
+        "postfix": "3 5 *",
+        "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[32];\ncreg c[32];\nx q[0];\nx q[1];\nx q[2];\nx q[3];\nmeasure q -> c;\n",
+        "question_sha256": "7588f7e816026ce9039cae073bf681eca9681de0a7a9bc14039b8c757ba40bbf",
+        "stage2_sha256": "7159d135755bb5b1dd463669185a3831690f8a363f74dd1ce0ea9e4332722925"
+      },
+      "lean": "import GRWTSK.ComputerScience.CompilerVerification.GradeSchool\n\nset_option autoImplicit false\n\ntheorem candidate : GRWTSK.GradeSchool.certified ((3 : Int) * (5 : Int)) (15) \"define i32 @answer() {\\nb0:\\n  %r1 = add i32 0, 3\\n  %r2 = add i32 0, 5\\n  %r3 = mul i32 %r1, %r2\\n  ret i32 %r3\\n}\\n\" \"OPENQASM 2.0;\\ninclude \\\"qelib1.inc\\\";\\nqreg q[32];\\ncreg c[32];\\nx q[0];\\nx q[1];\\nx q[2];\\nx q[3];\\nmeasure q -> c;\\n\" = true := by\n  set_option maxRecDepth 8192 in decide +kernel\n",
+      "statement": "theorem candidate : GRWTSK.GradeSchool.certified ((3 : Int) * (5 : Int)) (15) \"define i32 @answer() {\\nb0:\\n  %r1 = add i32 0, 3\\n  %r2 = add i32 0, 5\\n  %r3 = mul i32 %r1, %r2\\n  ret i32 %r3\\n}\\n\" \"OPENQASM 2.0;\\ninclude \\\"qelib1.inc\\\";\\nqreg q[32];\\ncreg c[32];\\nx q[0];\\nx q[1];\\nx q[2];\\nx q[3];\\nmeasure q -> c;\\n\" = true"
+    },
+    {
+      "attempts": [
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "body": "set_option maxRecDepth 8192 in decide +kernel",
+          "candidate_sha256": "b930de40e86d7821d7aab1620931ce66c8d0d8d323c538ef53cd68cc05ba0b20",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "checkpoint": "ed209c3077e143634122c4ec41801501b7ddbbb13657cf69e639adab3a56fcd2",
+      "compiler": {
+        "c": "int answer(void) { return (400 / 8); }\n",
+        "circuit": "width 32\nx 1\nx 4\nx 5\n",
+        "id": "test/189",
+        "llvm": "define i32 @answer() {\nb0:\n  %r1 = add i32 0, 400\n  %r2 = add i32 0, 8\n  %r3 = sdiv i32 %r1, %r2\n  ret i32 %r3\n}\n",
+        "math_revision": "67de56c9d30fd13364d49cc359c17903627178c6",
+        "postfix": "400 8 /",
+        "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[32];\ncreg c[32];\nx q[1];\nx q[4];\nx q[5];\nmeasure q -> c;\n",
+        "question_sha256": "56680f207e277d0832470931f3c467cb4a1021b3bbf3bb88e7e86e3c8eeeb2a1",
+        "stage2_sha256": "7159d135755bb5b1dd463669185a3831690f8a363f74dd1ce0ea9e4332722925"
+      },
+      "lean": "import GRWTSK.ComputerScience.CompilerVerification.GradeSchool\n\nset_option autoImplicit false\n\ntheorem candidate : GRWTSK.GradeSchool.certified (Int.tdiv (400 : Int) (8 : Int)) (50) \"define i32 @answer() {\\nb0:\\n  %r1 = add i32 0, 400\\n  %r2 = add i32 0, 8\\n  %r3 = sdiv i32 %r1, %r2\\n  ret i32 %r3\\n}\\n\" \"OPENQASM 2.0;\\ninclude \\\"qelib1.inc\\\";\\nqreg q[32];\\ncreg c[32];\\nx q[1];\\nx q[4];\\nx q[5];\\nmeasure q -> c;\\n\" = true := by\n  set_option maxRecDepth 8192 in decide +kernel\n",
+      "statement": "theorem candidate : GRWTSK.GradeSchool.certified (Int.tdiv (400 : Int) (8 : Int)) (50) \"define i32 @answer() {\\nb0:\\n  %r1 = add i32 0, 400\\n  %r2 = add i32 0, 8\\n  %r3 = sdiv i32 %r1, %r2\\n  ret i32 %r3\\n}\\n\" \"OPENQASM 2.0;\\ninclude \\\"qelib1.inc\\\";\\nqreg q[32];\\ncreg c[32];\\nx q[1];\\nx q[4];\\nx q[5];\\nmeasure q -> c;\\n\" = true"
+    }
+  ]
+}
