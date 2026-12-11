@@ -1,0 +1,5 @@
+[
+  {"family":"equality transport","statement":"theorem candidate (p : Nat → Prop) (a b : Nat) (e : a = b) (h : p a) : p b"},
+  {"family":"disjunction introduction","statement":"theorem candidate (p q : Prop) (h : p) : q ∨ p"},
+  {"family":"inconsistent order constraints","statement":"theorem candidate (x y : Int) (a : x < y) (b : y ≤ x) : False"}
+]
