@@ -1,0 +1,650 @@
+{
+  "checkpoint": "bd7d59ebdf6b83e9be48ce3bb4aa73ac9131ab4cbc022bf84b80f2d64d24f753",
+  "compiler": {
+    "basis_inputs": [
+      {
+        "input": 0,
+        "measured": {
+          "decision": "yes",
+          "estimate_sixteenths": 16,
+          "exact": {
+            "a": 1,
+            "b": 0,
+            "k": 0
+          },
+          "lower_eighths": 8,
+          "peak_terms": 1,
+          "upper_eighths": 8
+        }
+      },
+      {
+        "input": 1,
+        "measured": {
+          "decision": "no",
+          "estimate_sixteenths": 0,
+          "exact": {
+            "a": 0,
+            "b": 0,
+            "k": 0
+          },
+          "lower_eighths": 0,
+          "peak_terms": 1,
+          "upper_eighths": 0
+        }
+      },
+      {
+        "input": 2,
+        "measured": {
+          "decision": "no",
+          "estimate_sixteenths": 0,
+          "exact": {
+            "a": 0,
+            "b": 0,
+            "k": 0
+          },
+          "lower_eighths": 0,
+          "peak_terms": 1,
+          "upper_eighths": 0
+        }
+      },
+      {
+        "input": 3,
+        "measured": {
+          "decision": "yes",
+          "estimate_sixteenths": 16,
+          "exact": {
+            "a": 1,
+            "b": 0,
+            "k": 0
+          },
+          "lower_eighths": 8,
+          "peak_terms": 1,
+          "upper_eighths": 8
+        }
+      }
+    ],
+    "compiler_source_sha256": "8793c291ac7a2fe278810fecf3a1eba8a102c6a595043feac04eed4251d9974f",
+    "fixture": "verification/chat-equality-comparator.circuit",
+    "fixture_revision": "c5fa1a5a559701c44d5d7dfc8316663ef08bfe5e",
+    "output_wire": 2,
+    "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[3];\ncreg c[3];\ncx q[0],q[1];\ncx q[1],q[0];\ncx q[0],q[1];\ncx q[0],q[2];\ncx q[1],q[2];\nx q[2];\nt q[2];\nmeasure q -> c;\n",
+    "source_sha256": "0a27f8f7ca44713e8081d81cef9a3a088044693480c5203b39586886b81e02c5",
+    "stage2_sha256": "7159d135755bb5b1dd463669185a3831690f8a363f74dd1ce0ea9e4332722925",
+    "t_count": 1
+  },
+  "episodes": [
+    {
+      "attempts": [
+        {
+          "axioms": [],
+          "body": "first | exact Or.inl (by solve_by_elim) | exact Or.inr (by solve_by_elim)",
+          "candidate_sha256": "72759acc5116f872547dacaee86e0af453ca8d10e911ff54203be5d4b4b0ebcc",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "checkpoint": "fa3481eb81d0c0835bdb41895cc0a3096f717c1099dc3c6428bd1c93db8498de",
+      "statement": "theorem candidate (p q : Prop) (f : p → q) (h : p) : False ∨ q"
+    }
+  ],
+  "before": [
+    {
+      "attempts": [
+        {
+          "axioms": [],
+          "body": "omega",
+          "candidate_sha256": "ec8a97c49582e1e4d6265c034a37ddb9919be0337e5a5af29a0a1644b5a4e8c2",
+          "diagnostic": "Candidate.lean:5:2: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "first | exact Or.inl (by assumption) | exact Or.inr (by assumption)",
+          "candidate_sha256": "26b7363bcb6591ec0ce2c7c866abcb68d76bc53b1b44dfb17caa5acbfe5696c9",
+          "diagnostic": "Candidate.lean:5:58: error: Tactic `assumption` failed\n\na b c d : Prop\nf : a → b\ng : b → c\nh : a\n⊢ c\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "intros\nsolve_by_elim (maxDepth := 4) [Eq.trans, Nat.le_trans]",
+          "candidate_sha256": "78abb9aeb2e9b09b1ff1a6b8b4afdf32e7266f4f4908ae588bd84af5ebbf2d28",
+          "diagnostic": "Candidate.lean:6:2: error: failed\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "first | exact Or.inl (by solve_by_elim) | exact Or.inr (by solve_by_elim)",
+          "candidate_sha256": "7860cf9ff13704c308869a7c33e3de5e09ffec943116c37ee11315a9899195d6",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "family": "disjunctive image of a two-step implication",
+      "statement": "theorem candidate (a b c d : Prop) (f : a → b) (g : b → c) (h : a) : d ∨ c"
+    },
+    {
+      "attempts": [
+        {
+          "axioms": [],
+          "body": "omega",
+          "candidate_sha256": "3043884006ddaa67f94a5c86b9aaa1f851114537057b8c108f67d535dea29058",
+          "diagnostic": "Candidate.lean:5:2: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "intros\nsolve_by_elim (maxDepth := 4) [Eq.trans, Nat.le_trans]",
+          "candidate_sha256": "2eaa6c0d5f3043ebb5a855549d5f39fa6e0811c13f2c12f4d00665cb23a40de2",
+          "diagnostic": "Candidate.lean:6:2: error: failed\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "constructor <;> first | assumption | omega",
+          "candidate_sha256": "01858f18aaa978124f2479780af492e323120f3d2c2bef1478ec6a4ce3f83933",
+          "diagnostic": "Candidate.lean:5:39: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\nCandidate.lean:5:39: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "rfl",
+          "candidate_sha256": "7b207bfe92d90b00b6d8deffef3d7f53de3a1734a8fb3d1fa0e12425eefa7c92",
+          "diagnostic": "Candidate.lean:5:2: error: Tactic `rfl` failed: The left-hand side\n  b\nis not definitionally equal to the right-hand side\n  c\n\na b c : Prop\nf : a → b\ng : a → c\nh : a\n⊢ b ∧ c\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "decide",
+          "candidate_sha256": "475472ed48954f4b8f0f7939f4130b30d1322f356ab407b1b48451542b03b649",
+          "diagnostic": "Candidate.lean:5:2: error: Expected type must not contain free variables\n  b ∧ c\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "assumption",
+          "candidate_sha256": "e38a343501886f8cbef6badc92b55efbc8a6aba854a5eb578af8923102801e3e",
+          "diagnostic": "Candidate.lean:5:2: error: Tactic `assumption` failed\n\na b c : Prop\nf : a → b\ng : a → c\nh : a\n⊢ b ∧ c\n",
+          "status": "rejected"
+        }
+      ],
+      "family": "conjunction of two consequences",
+      "statement": "theorem candidate (a b c : Prop) (f : a → b) (g : a → c) (h : a) : b ∧ c"
+    },
+    {
+      "attempts": [
+        {
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "body": "omega",
+          "candidate_sha256": "23e26fda2f175142897476815676fc0cd3c495fe99a4ababf8d9ea0e82a59214",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "family": "integer interval endpoint exclusion",
+      "statement": "theorem candidate (a b c : Int) (h : a ≤ b) (k : b < c) : ¬ a = c"
+    }
+  ],
+  "after": [
+    {
+      "attempts": [
+        {
+          "axioms": [],
+          "body": "first | exact Or.inl (by solve_by_elim) | exact Or.inr (by solve_by_elim)",
+          "candidate_sha256": "7860cf9ff13704c308869a7c33e3de5e09ffec943116c37ee11315a9899195d6",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "family": "disjunctive image of a two-step implication",
+      "statement": "theorem candidate (a b c d : Prop) (f : a → b) (g : b → c) (h : a) : d ∨ c"
+    },
+    {
+      "attempts": [
+        {
+          "axioms": [],
+          "body": "omega",
+          "candidate_sha256": "3043884006ddaa67f94a5c86b9aaa1f851114537057b8c108f67d535dea29058",
+          "diagnostic": "Candidate.lean:5:2: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "intros\nsolve_by_elim (maxDepth := 4) [Eq.trans, Nat.le_trans]",
+          "candidate_sha256": "2eaa6c0d5f3043ebb5a855549d5f39fa6e0811c13f2c12f4d00665cb23a40de2",
+          "diagnostic": "Candidate.lean:6:2: error: failed\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "constructor <;> first | assumption | omega",
+          "candidate_sha256": "01858f18aaa978124f2479780af492e323120f3d2c2bef1478ec6a4ce3f83933",
+          "diagnostic": "Candidate.lean:5:39: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\nCandidate.lean:5:39: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "rfl",
+          "candidate_sha256": "7b207bfe92d90b00b6d8deffef3d7f53de3a1734a8fb3d1fa0e12425eefa7c92",
+          "diagnostic": "Candidate.lean:5:2: error: Tactic `rfl` failed: The left-hand side\n  b\nis not definitionally equal to the right-hand side\n  c\n\na b c : Prop\nf : a → b\ng : a → c\nh : a\n⊢ b ∧ c\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "decide",
+          "candidate_sha256": "475472ed48954f4b8f0f7939f4130b30d1322f356ab407b1b48451542b03b649",
+          "diagnostic": "Candidate.lean:5:2: error: Expected type must not contain free variables\n  b ∧ c\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "assumption",
+          "candidate_sha256": "e38a343501886f8cbef6badc92b55efbc8a6aba854a5eb578af8923102801e3e",
+          "diagnostic": "Candidate.lean:5:2: error: Tactic `assumption` failed\n\na b c : Prop\nf : a → b\ng : a → c\nh : a\n⊢ b ∧ c\n",
+          "status": "rejected"
+        }
+      ],
+      "family": "conjunction of two consequences",
+      "statement": "theorem candidate (a b c : Prop) (f : a → b) (g : a → c) (h : a) : b ∧ c"
+    },
+    {
+      "attempts": [
+        {
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "body": "omega",
+          "candidate_sha256": "23e26fda2f175142897476815676fc0cd3c495fe99a4ababf8d9ea0e82a59214",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "family": "integer interval endpoint exclusion",
+      "statement": "theorem candidate (a b c : Int) (h : a ≤ b) (k : b < c) : ¬ a = c"
+    }
+  ],
+  "retention": [
+    {
+      "after": [
+        {
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "body": "omega",
+          "candidate_sha256": "e2b2fbd7d370cf9aa17ed6d8e0e006adf515be425e22f8cc29b314eb32c6011b",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "before": [
+        {
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "body": "omega",
+          "candidate_sha256": "e2b2fbd7d370cf9aa17ed6d8e0e006adf515be425e22f8cc29b314eb32c6011b",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "family": "integer sign dichotomy",
+      "statement": "theorem candidate (x : Int) : x < 0 ∨ 0 ≤ x"
+    },
+    {
+      "after": [
+        {
+          "axioms": [],
+          "body": "omega",
+          "candidate_sha256": "da560bf595e165e887ac037d308d481f7779569f41dc58151cb00ce6b62afa0f",
+          "diagnostic": "Candidate.lean:5:2: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "cases h\nassumption",
+          "candidate_sha256": "8e00153ddb3fe12fde41bba2c4c3ce253682ea032d3c52a5030aa25b7a310e48",
+          "diagnostic": "Candidate.lean:6:2: error: Tactic `assumption` failed\n\ncase refl\na : Bool\n⊢ a = a\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "intros\nsolve_by_elim (maxDepth := 4) [Eq.trans, Nat.le_trans]",
+          "candidate_sha256": "bcbbc0c0c32ee06ad0618de483e003042880ca047deaf846931c1c7520922736",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "before": [
+        {
+          "axioms": [],
+          "body": "omega",
+          "candidate_sha256": "da560bf595e165e887ac037d308d481f7779569f41dc58151cb00ce6b62afa0f",
+          "diagnostic": "Candidate.lean:5:2: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "cases h\nassumption",
+          "candidate_sha256": "8e00153ddb3fe12fde41bba2c4c3ce253682ea032d3c52a5030aa25b7a310e48",
+          "diagnostic": "Candidate.lean:6:2: error: Tactic `assumption` failed\n\ncase refl\na : Bool\n⊢ a = a\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "intros\nsolve_by_elim (maxDepth := 4) [Eq.trans, Nat.le_trans]",
+          "candidate_sha256": "bcbbc0c0c32ee06ad0618de483e003042880ca047deaf846931c1c7520922736",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "family": "boolean equality symmetry",
+      "statement": "theorem candidate (a b : Bool) (h : a = b) : b = a"
+    },
+    {
+      "after": [
+        {
+          "axioms": [],
+          "body": "first | exact Or.inl (by solve_by_elim) | exact Or.inr (by solve_by_elim)",
+          "candidate_sha256": "988b89d7f9a1fae2950ef03d05be6d875d781672e43245ed5e0b7d236dff3b1c",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "before": [
+        {
+          "axioms": [],
+          "body": "first | exact Or.inl (by assumption) | exact Or.inr (by assumption)",
+          "candidate_sha256": "d949e11b3ddfdcf2080b19d99293098479778d6c31cabbf068f639708cb3f511",
+          "diagnostic": "Candidate.lean:5:58: error: Tactic `assumption` failed\n\np q r : Prop\nf : p → q\nh : p\n⊢ q\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "intros\nsolve_by_elim (maxDepth := 4) [Eq.trans, Nat.le_trans]",
+          "candidate_sha256": "1cb2e06e7384d9ee317d31cb989c2a05e2a41769473726199cbb34d5b9ac5be6",
+          "diagnostic": "Candidate.lean:6:2: error: failed\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "omega",
+          "candidate_sha256": "ffcdbe5742f88954199eb55fc1fe7001d0689d3ad65bd29f0155c38b496a2edc",
+          "diagnostic": "Candidate.lean:5:2: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "constructor <;> first | assumption | omega",
+          "candidate_sha256": "ece28225afa55b3a83fcae0afb62853eb4ea7184abeb1f090a3358018252c953",
+          "diagnostic": "Candidate.lean:5:39: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "rfl",
+          "candidate_sha256": "2c21ad87f394606ee2d391129a4ce1132587d864429d00f6c48ad6a986a2e75d",
+          "diagnostic": "Candidate.lean:5:2: error: Tactic `rfl` failed: The left-hand side\n  r\nis not definitionally equal to the right-hand side\n  q\n\np q r : Prop\nf : p → q\nh : p\n⊢ r ∨ q\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "decide",
+          "candidate_sha256": "1c29843a83f3f5923e17d7193dfff80f00cc62c9245cb753420348897249a16e",
+          "diagnostic": "Candidate.lean:5:2: error: Expected type must not contain free variables\n  r ∨ q\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "assumption",
+          "candidate_sha256": "7f6871a6a18215e44a3341cee509c74256ab2b732f8b47ee2c825d3ed68c2226",
+          "diagnostic": "Candidate.lean:5:2: error: Tactic `assumption` failed\n\np q r : Prop\nf : p → q\nh : p\n⊢ r ∨ q\n",
+          "status": "rejected"
+        }
+      ],
+      "family": "logical weakening under a disjunction",
+      "statement": "theorem candidate (p q r : Prop) (f : p → q) (h : p) : r ∨ q"
+    },
+    {
+      "after": [
+        {
+          "axioms": [],
+          "body": "cases e\nassumption",
+          "candidate_sha256": "433b76893e157b1aa60f68bae9ba5c1fdf9d2cf38e2c6469167f3abc8a4288ae",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "before": [
+        {
+          "axioms": [],
+          "body": "cases e\nassumption",
+          "candidate_sha256": "433b76893e157b1aa60f68bae9ba5c1fdf9d2cf38e2c6469167f3abc8a4288ae",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "family": "predicate congruence for a binary relation",
+      "statement": "theorem candidate (r : Nat → Nat → Prop) (x y z : Nat) (e : y = z) (h : r x y) : r x z"
+    },
+    {
+      "after": [
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "body": "omega",
+          "candidate_sha256": "456d21250a73cbad6e7556c9ce6c65d414f83c74292c139f58a404f1dff68e32",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "before": [
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "body": "omega",
+          "candidate_sha256": "456d21250a73cbad6e7556c9ce6c65d414f83c74292c139f58a404f1dff68e32",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "family": "excluded middle over decidable equality",
+      "statement": "theorem candidate (a b : Nat) : a = b ∨ ¬ a = b"
+    },
+    {
+      "after": [
+        {
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "body": "omega",
+          "candidate_sha256": "2200eda172565f415e355c38171a2db390489b21581f1005b912d63ae814c8c2",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "before": [
+        {
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "body": "omega",
+          "candidate_sha256": "2200eda172565f415e355c38171a2db390489b21581f1005b912d63ae814c8c2",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "family": "strict order under addition",
+      "statement": "theorem candidate (a b c : Int) (h : a < b) : a + c < b + c"
+    },
+    {
+      "after": [
+        {
+          "axioms": [],
+          "body": "cases e\nassumption",
+          "candidate_sha256": "a8920885654bf1a40f0105c888f3039734a45ee6b5a4bbe64f7c5842fef1b2c0",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "before": [
+        {
+          "axioms": [],
+          "body": "cases e\nassumption",
+          "candidate_sha256": "a8920885654bf1a40f0105c888f3039734a45ee6b5a4bbe64f7c5842fef1b2c0",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "family": "equality transport",
+      "statement": "theorem candidate (p : Nat → Prop) (a b : Nat) (e : a = b) (h : p a) : p b"
+    },
+    {
+      "after": [
+        {
+          "axioms": [],
+          "body": "first | exact Or.inl (by assumption) | exact Or.inr (by assumption)",
+          "candidate_sha256": "fa397b2a2944ff351a38579478573fcfeefa7382ee154299b51a8ac8c0178bff",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "before": [
+        {
+          "axioms": [],
+          "body": "first | exact Or.inl (by assumption) | exact Or.inr (by assumption)",
+          "candidate_sha256": "fa397b2a2944ff351a38579478573fcfeefa7382ee154299b51a8ac8c0178bff",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "family": "disjunction introduction",
+      "statement": "theorem candidate (p q : Prop) (h : p) : q ∨ p"
+    },
+    {
+      "after": [
+        {
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "body": "omega",
+          "candidate_sha256": "39055a94ac0ce64588c6713c8480eed9b6bce423bfd7803946a05498149f1ff9",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "before": [
+        {
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "body": "omega",
+          "candidate_sha256": "39055a94ac0ce64588c6713c8480eed9b6bce423bfd7803946a05498149f1ff9",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "family": "inconsistent order constraints",
+      "statement": "theorem candidate (x y : Int) (a : x < y) (b : y ≤ x) : False"
+    },
+    {
+      "after": [
+        {
+          "axioms": [],
+          "body": "exact h.2",
+          "candidate_sha256": "b0222ec78d8978704f5d3f01f19d731eb32f6ad3329511f79a8a415b63286d21",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "before": [
+        {
+          "axioms": [],
+          "body": "exact h.2",
+          "candidate_sha256": "b0222ec78d8978704f5d3f01f19d731eb32f6ad3329511f79a8a415b63286d21",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "family": "nested conjunction elimination",
+      "statement": "theorem candidate (p q r : Prop) (h : p ∧ (q ∧ r)) : q ∧ r"
+    },
+    {
+      "after": [
+        {
+          "axioms": [],
+          "body": "intros\nsolve_by_elim (maxDepth := 4) [Eq.trans, Nat.le_trans]",
+          "candidate_sha256": "6361783722a6a058cf2eb6001c3360ab47c10f8316f6ba67883cc28ce0e9ed75",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "before": [
+        {
+          "axioms": [],
+          "body": "intros\nsolve_by_elim (maxDepth := 4) [Eq.trans, Nat.le_trans]",
+          "candidate_sha256": "6361783722a6a058cf2eb6001c3360ab47c10f8316f6ba67883cc28ce0e9ed75",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "family": "proposition implication composition",
+      "statement": "theorem candidate (p q r : Prop) (f : p → q) (g : q → r) (h : p) : r"
+    },
+    {
+      "after": [
+        {
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "body": "omega",
+          "candidate_sha256": "4900ca733e0c8224d803502a6288ed43f340ca0ad32ba1b30ee7febd04038d92",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "before": [
+        {
+          "axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "body": "omega",
+          "candidate_sha256": "4900ca733e0c8224d803502a6288ed43f340ca0ad32ba1b30ee7febd04038d92",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "family": "integer additive cancellation",
+      "statement": "theorem candidate (a b c : Int) (h : a + c = b + c) : a = b"
+    }
+  ],
+  "expanded_action_control": {
+    "attempts": [
+      {
+        "axioms": [],
+        "body": "first | exact Or.inl (by solve_by_elim) | exact Or.inr (by solve_by_elim)",
+        "candidate_sha256": "988b89d7f9a1fae2950ef03d05be6d875d781672e43245ed5e0b7d236dff3b1c",
+        "diagnostic": "",
+        "status": "verified"
+      }
+    ],
+    "checkpoint": "fa3481eb81d0c0835bdb41895cc0a3096f717c1099dc3c6428bd1c93db8498de",
+    "statement": "theorem candidate (p q r : Prop) (f : p → q) (h : p) : r ∨ q"
+  }
+}
