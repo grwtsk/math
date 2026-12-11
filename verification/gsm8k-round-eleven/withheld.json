@@ -1,0 +1,4 @@
+[
+ {"family":"gallon margins to ingredient spend","elementary":{"id":"test/176","postfix":"25 20 2 / 3 2 + - / 3 *"}},
+ {"family":"recover inventory from unit margin","elementary":{"id":"test/189","postfix":"400 30 20 2 + - /"}}
+]
