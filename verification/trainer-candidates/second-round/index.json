@@ -1,0 +1,385 @@
+{
+  "math_revision": "3bfff5686d10ac70d70f56ee89010861b5396bca",
+  "candidates": [
+    {
+      "exercise": "lower-third-below-half",
+      "family": "exact-third-separation",
+      "candidate": "0baaf88e2a5b506a4a16b2def50e4d2fbba9e52ed57affcc513cb454c9004545",
+      "expected": "409cc99754400cad1b08f13ba68d0762ff2bbae40b4cdbc3caea368dfb8f86eb",
+      "status": "verified",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "stages": [
+        "lesson"
+      ]
+    },
+    {
+      "exercise": "perturbed-high-decision",
+      "family": "noisy-classification",
+      "candidate": "0d565d2885cb02ea5a893be8caef9b4ac3e85412566733909fb9b5e8328c8b4c",
+      "expected": "6daae2c0745b5051feca08ebc7ba6fcefe94536891897f74536def97ecb93b4f",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "updated-heldout"
+      ]
+    },
+    {
+      "exercise": "shrinking-radius",
+      "family": "precision-monotonicity",
+      "candidate": "1217afafb1c0042bbaa9b28f68e37349f1a247cca8bb59100d4e99a398b90780",
+      "expected": "0bad3305a1b8154b7a4365a3eb8a72658dfaa53e4f9703f6dbddf9d7619ca887",
+      "status": "verified",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "stages": [
+        "lesson"
+      ]
+    },
+    {
+      "exercise": "threshold-decider",
+      "family": "uniform-decision-classes",
+      "candidate": "151948dccb3d4e3a5b5ea737cff703bbffebd262ca42832b0a32a4d029b08dc2",
+      "expected": "0727475f4b82651d5d3d0e55eacbb8f16ae141e991c5c0861a5d43f213a80840",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "threshold-decider"
+      ]
+    },
+    {
+      "exercise": "perturbed-low-decision",
+      "family": "noisy-classification",
+      "candidate": "18dcbbe904c318a4cf15f9e3b2c3d00d09ab6064df331f332ca441bf3f486187",
+      "expected": "550e8265c50220e0af19eb4914b3af9f35b06c95004d656d85658f86553e88a3",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "updated-heldout"
+      ]
+    },
+    {
+      "exercise": "perturbed-low-decision",
+      "family": "noisy-classification",
+      "candidate": "2dd9ce4bdea8e8a4bf2bfc959a4138783474ca3b12d8e33718e5d376e00b5673",
+      "expected": "550e8265c50220e0af19eb4914b3af9f35b06c95004d656d85658f86553e88a3",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "updated-heldout"
+      ]
+    },
+    {
+      "exercise": "propagated-reading",
+      "family": "serial-error-propagation",
+      "candidate": "31e7bdf33ffe53a023ea8cb8433410605b5e6bb5f50d4a4d1697ade15bd6caac",
+      "expected": "04c3355e159cd34416ecb85b127520a49aa02975b90c3d48ccd9643ae23688eb",
+      "status": "verified",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "stages": [
+        "incoming-heldout",
+        "updated-heldout"
+      ]
+    },
+    {
+      "exercise": "perturbed-high-decision",
+      "family": "noisy-classification",
+      "candidate": "3f0a8153e279b115ffb763ecb142dabd54a3d46d747a3e6da63483fbb42df3ca",
+      "expected": "6daae2c0745b5051feca08ebc7ba6fcefe94536891897f74536def97ecb93b4f",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "updated-heldout"
+      ]
+    },
+    {
+      "exercise": "p-equals-bqp",
+      "family": "uniform-decision-classes",
+      "candidate": "40ea4e748d22c97a570dac63722d76d5a24ba3f68440b66e91d01d9d1e64df24",
+      "expected": "4713a542a5c1a4f1803ba68b3a448e897bbb8d859ac511413599a4edd252e3ef",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "equality"
+      ]
+    },
+    {
+      "exercise": "upper-third-strict-half",
+      "family": "exact-third-separation",
+      "candidate": "438fd950977edb6f6890d42463de19f0c76549ce650c7b5dafd9898f3b82bdef",
+      "expected": "1d28039fa860b29d7fab672951c8c42c7793ebb32c58622f73d7dbcd4fc0a487",
+      "status": "verified",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "stages": [
+        "lesson"
+      ]
+    },
+    {
+      "exercise": "p-equals-bqp",
+      "family": "uniform-decision-classes",
+      "candidate": "5291a251a0e0c3ac406743fd29c77192ee23b5c583bc43cf0e421bee6dac8623",
+      "expected": "4713a542a5c1a4f1803ba68b3a448e897bbb8d859ac511413599a4edd252e3ef",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "equality"
+      ]
+    },
+    {
+      "exercise": "zero-error-recovers-count",
+      "family": "instrument-calibration",
+      "candidate": "567810b8e9a43fba84d3f60d343f4de0c0a44ddc56bbb3f7bcb724f8acf2ea4b",
+      "expected": "163aae95d06f151b2c91395fa7a3e013676c48d2b565a242d186c16c00fb7b73",
+      "status": "verified",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "stages": [
+        "lesson"
+      ]
+    },
+    {
+      "exercise": "threshold-decider",
+      "family": "uniform-decision-classes",
+      "candidate": "704f5809b6215d553517638e9c2ad7dd5763395f8f0eaaf82ea4229cab0e9cc1",
+      "expected": "0727475f4b82651d5d3d0e55eacbb8f16ae141e991c5c0861a5d43f213a80840",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "threshold-decider"
+      ]
+    },
+    {
+      "exercise": "p-equals-bqp",
+      "family": "uniform-decision-classes",
+      "candidate": "714d99740977e49fc03d7d274117dfc12c02cd7d88b7893e645f83c629b7328d",
+      "expected": "4713a542a5c1a4f1803ba68b3a448e897bbb8d859ac511413599a4edd252e3ef",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "equality"
+      ]
+    },
+    {
+      "exercise": "perturbed-high-decision",
+      "family": "noisy-classification",
+      "candidate": "747531406b1f9534184947210554cb7d2060b5fa68d69fc2f51308ea97307d4d",
+      "expected": "6daae2c0745b5051feca08ebc7ba6fcefe94536891897f74536def97ecb93b4f",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "updated-heldout"
+      ]
+    },
+    {
+      "exercise": "threshold-decider",
+      "family": "uniform-decision-classes",
+      "candidate": "8d1662b3852ce7dcf101dab6be52bf76f1f42c2c306d7bd0b1b267bd07cd7c1b",
+      "expected": "0727475f4b82651d5d3d0e55eacbb8f16ae141e991c5c0861a5d43f213a80840",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "threshold-decider"
+      ]
+    },
+    {
+      "exercise": "double-resolution",
+      "family": "grid-rescaling",
+      "candidate": "8e58d5a54840732cb8ff9abeb3f90b33add45fc6a692557724bb6debe569de77",
+      "expected": "6aa8ed5a7534e27da98b62bb599830b9d8461048d1c1d0659d333dba45938797",
+      "status": "verified",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "stages": [
+        "incoming-heldout",
+        "updated-heldout"
+      ]
+    },
+    {
+      "exercise": "threshold-decider",
+      "family": "uniform-decision-classes",
+      "candidate": "8efea5966d150eb713eb0e59afaa7d1e192de38169b4ac2fffedc220ed514965",
+      "expected": "0727475f4b82651d5d3d0e55eacbb8f16ae141e991c5c0861a5d43f213a80840",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "threshold-decider"
+      ]
+    },
+    {
+      "exercise": "threshold-decider",
+      "family": "uniform-decision-classes",
+      "candidate": "96cf5636d30c6671c194209c0be38b2184d8e2919db552c101ee29c788745ba3",
+      "expected": "0727475f4b82651d5d3d0e55eacbb8f16ae141e991c5c0861a5d43f213a80840",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "threshold-decider"
+      ]
+    },
+    {
+      "exercise": "p-equals-bqp",
+      "family": "uniform-decision-classes",
+      "candidate": "9a3d92659489d645b17e574b0ab87626ffe7a1ebb4232cccd3fb1ea1691fc585",
+      "expected": "4713a542a5c1a4f1803ba68b3a448e897bbb8d859ac511413599a4edd252e3ef",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "equality"
+      ]
+    },
+    {
+      "exercise": "perturbed-low-decision",
+      "family": "noisy-classification",
+      "candidate": "9e3170e0fbbfc0ccfbe11567dba4fd5a837ba469cd081f885ab14cc0e25bfea7",
+      "expected": "550e8265c50220e0af19eb4914b3af9f35b06c95004d656d85658f86553e88a3",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "updated-heldout"
+      ]
+    },
+    {
+      "exercise": "perturbed-low-decision",
+      "family": "noisy-classification",
+      "candidate": "a417ff5247a85b01a5cd2f7c8295229274eef2e5e847e0eb00900587c6b6ce5e",
+      "expected": "550e8265c50220e0af19eb4914b3af9f35b06c95004d656d85658f86553e88a3",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "updated-heldout"
+      ]
+    },
+    {
+      "exercise": "perturbed-high-decision",
+      "family": "noisy-classification",
+      "candidate": "a522bb585f02c15295e4961449f526242e5bc37dbe43cd4fa34bd466b45060b1",
+      "expected": "6daae2c0745b5051feca08ebc7ba6fcefe94536891897f74536def97ecb93b4f",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "updated-heldout"
+      ]
+    },
+    {
+      "exercise": "perturbed-high-decision",
+      "family": "noisy-classification",
+      "candidate": "ac7d8486ee38fcf9473bc092fe5a17107f9920cf6b3f0ebb6941eacd76387453",
+      "expected": "6daae2c0745b5051feca08ebc7ba6fcefe94536891897f74536def97ecb93b4f",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "updated-heldout"
+      ]
+    },
+    {
+      "exercise": "perturbed-low-decision",
+      "family": "noisy-classification",
+      "candidate": "b86be8639a39224264354e7e3e652c9f6cbfc18bb71b30e22f7e347312daa01e",
+      "expected": "550e8265c50220e0af19eb4914b3af9f35b06c95004d656d85658f86553e88a3",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "updated-heldout"
+      ]
+    },
+    {
+      "exercise": "perturbed-high-decision",
+      "family": "noisy-classification",
+      "candidate": "bceaebf5951b8b3904771c3cdb45ceecfe5769e02bcd51da93a508876d97e01e",
+      "expected": "6daae2c0745b5051feca08ebc7ba6fcefe94536891897f74536def97ecb93b4f",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "updated-heldout"
+      ]
+    },
+    {
+      "exercise": "threshold-decider",
+      "family": "uniform-decision-classes",
+      "candidate": "bd86f357403cbebde5250ec3c322650e0f630ed0c9688355f052a25d89d5ce49",
+      "expected": "0727475f4b82651d5d3d0e55eacbb8f16ae141e991c5c0861a5d43f213a80840",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "threshold-decider"
+      ]
+    },
+    {
+      "exercise": "perturbed-low-decision",
+      "family": "noisy-classification",
+      "candidate": "c62928e4707846f4a5d7612d0d676627957f4cd36806cf865f1fa0c3867abd13",
+      "expected": "550e8265c50220e0af19eb4914b3af9f35b06c95004d656d85658f86553e88a3",
+      "status": "verified",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "stages": [
+        "incoming-heldout"
+      ]
+    },
+    {
+      "exercise": "p-equals-bqp",
+      "family": "uniform-decision-classes",
+      "candidate": "c851cf10a4993dabef6909a561fb677734904c2b3065e04b71804df0cd547529",
+      "expected": "4713a542a5c1a4f1803ba68b3a448e897bbb8d859ac511413599a4edd252e3ef",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "equality"
+      ]
+    },
+    {
+      "exercise": "perturbed-high-decision",
+      "family": "noisy-classification",
+      "candidate": "c9c800120ffeaf8b455cbe1ec71d7bb5f2020c057198613eb9934e2e2de09a8e",
+      "expected": "6daae2c0745b5051feca08ebc7ba6fcefe94536891897f74536def97ecb93b4f",
+      "status": "verified",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "stages": [
+        "incoming-heldout"
+      ]
+    },
+    {
+      "exercise": "p-equals-bqp",
+      "family": "uniform-decision-classes",
+      "candidate": "ddf685734821bc1cd8b994bcb181cbc7618e67fbf8f1f8d0df309532b5975bb5",
+      "expected": "4713a542a5c1a4f1803ba68b3a448e897bbb8d859ac511413599a4edd252e3ef",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "equality"
+      ]
+    },
+    {
+      "exercise": "perturbed-low-decision",
+      "family": "noisy-classification",
+      "candidate": "f70f32c33b32c570fc5d53c650cbf55fa7451f66104dafe232c75aece155acbc",
+      "expected": "550e8265c50220e0af19eb4914b3af9f35b06c95004d656d85658f86553e88a3",
+      "status": "rejected",
+      "axioms": [],
+      "stages": [
+        "updated-heldout"
+      ]
+    }
+  ]
+}
