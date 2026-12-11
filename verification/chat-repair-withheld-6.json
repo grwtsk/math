@@ -1,0 +1,5 @@
+[
+  {"family":"paired conclusions from separate premises","statement":"theorem candidate (a b c d : Prop) (h : a) (k : b) (f : a → c) (g : b → d) : c ∧ d"},
+  {"family":"arithmetic equality from mutual bounds","statement":"theorem candidate (a b : Int) (h : a ≤ b) (k : b ≤ a) : a = b"},
+  {"family":"disjunction elimination into a shared conclusion","statement":"theorem candidate (a b c : Prop) (h : a ∨ b) (f : a → c) (g : b → c) : c"}
+]
