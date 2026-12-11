@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 grwtsk contributors. Released under the MIT license.
-Source candidate for grwtsk/math at 95e277aa7e948168e0e9099e2bfc428266abef97.
-Standalone downstream module. Elaboration and kernel replay: NOT_RUN.
+Exact odd-row indices for the original cofactor ports in #1884.
+The mathematical proof and verification scope are in ShiftTwoOddRowIndex.md.
 -/
 import GRWTSK.NumberTheory.MultiplicativeNumberTheory.ShiftTwoArithmeticCore
 
@@ -173,7 +173,8 @@ theorem pairAt_mem {X m : ℕ} {b : BlockLabel} {θ : CRTKey} :
   rcases θ with ⟨⟨n,v⟩,d,e⟩
   simp only [crtFiber, corePairs, smallGcdPairs, pairSpace, genuinePairs,
     Finset.mem_filter, Finset.mem_product, keep, pairAt, portAt_mem]
-  simp only [crtKey, nLabel, row, portAt, Prod.mk.injEq, and_self, and_true, true_and] <;> tauto
+  simp only [crtKey, nLabel, row, portAt, and_true, true_and]
+  tauto
 
 theorem reconstructed {X : ℕ} {b : BlockLabel} {θ : CRTKey} {p : PairLabel}
     (hp : p ∈ crtFiber X b θ) : p = pairAt θ (row p.1) := by
@@ -234,6 +235,25 @@ theorem fiber_eq_image (X : ℕ) (b : BlockLabel) (θ : CRTKey) (r P A B : ℕ)
 
 /-- Specialization using only key data, with no preselected witness row.
 The row-dependent mask inside indices clips both radial windows. -/
+theorem canonical_fiber_on (X : ℕ) (b : BlockLabel) (θ : CRTKey)
+    (h₁ : Nat.Coprime θ.1.1 θ.2.1) (h₂ : Nat.Coprime θ.1.2 θ.2.2)
+    (hd : 0 < θ.2.1) (he : 0 < θ.2.2) (ho : Odd θ.2.1) (ho' : Odd θ.2.2)
+    (hcol : θ.1.1 ≡ θ.1.2 [MOD Nat.gcd θ.2.1 θ.2.2]) (A B : ℕ)
+    (hclip : ∀ p ∈ crtFiber X b θ, A ≤ row p.1 ∧ row p.1 < B) :
+    let h := (column_compatibility h₁ h₂ hd he ho).mpr hcol
+    let hc := twoCoprimePeriod ho ho'
+    let r := oddRoot h hc
+    let P := 2 * crtPeriod θ
+    crtFiber X b θ = (indices X b θ r P A B).image (fun k => pairAt θ (r+P*k)) := by
+  dsimp only
+  apply fiber_eq_image
+  · have hl : 0 < crtPeriod θ := Nat.pos_of_ne_zero (Nat.lcm_ne_zero hd.ne' he.ne')
+    omega
+  · exact oddRoot_lt _ _ hd.ne' he.ne'
+  · intro m
+    exact raw_class h₁ h₂ hd he _ _
+  · exact hclip
+
 theorem canonical_fiber (X : ℕ) (b : BlockLabel) (θ : CRTKey)
     (h₁ : Nat.Coprime θ.1.1 θ.2.1) (h₂ : Nat.Coprime θ.1.2 θ.2.2)
     (hd : 0 < θ.2.1) (he : 0 < θ.2.2) (ho : Odd θ.2.1) (ho' : Odd θ.2.2)
@@ -242,16 +262,8 @@ theorem canonical_fiber (X : ℕ) (b : BlockLabel) (θ : CRTKey)
     let hc := twoCoprimePeriod ho ho'
     let r := oddRoot h hc
     let P := 2 * crtPeriod θ
-    crtFiber X b θ = (indices X b θ r P b.1 (2*b.1)).image (fun k => pairAt θ (r+P*k)) := by
-  dsimp only
-  apply fiber_eq_image
-  · have hl : 0 < crtPeriod θ := Nat.pos_of_ne_zero (Nat.lcm_ne_zero hd.ne' he.ne')
-    omega
-  · exact oddRoot_lt _ _ hd.ne' he.ne'
-  · intro m
-    exact raw_class h₁ h₂ hd he _ _
-  · intro p hp
-    exact crtFiber_row_dyadic_bounds hp
+    crtFiber X b θ = (indices X b θ r P b.1 (2*b.1)).image (fun k => pairAt θ (r+P*k)) :=
+  canonical_fiber_on X b θ h₁ h₂ hd he ho ho' hcol _ _ (fun _ hp => crtFiber_row_dyadic_bounds hp)
 
 theorem index_injective (θ : CRTKey) (r P : ℕ) (hP : 0 < P) :
     Function.Injective (fun k => pairAt θ (r+P*k)) := by
@@ -259,6 +271,15 @@ theorem index_injective (θ : CRTKey) (r P : ℕ) (hP : 0 < P) :
   have h := congrArg (fun p : PairLabel => row p.1) hij
   change r+P*i = r+P*j at h
   exact Nat.eq_of_mul_eq_mul_left hP (Nat.add_left_cancel h)
+
+/-- Euclidean quotient is a left inverse of the actual pair reconstruction. -/
+theorem quotient_at_index (θ : CRTKey) {r P : ℕ} (hr : r < P) (k : ℕ) :
+    row (pairAt θ (r+P*k)).1 / P = k := by
+  change (r+P*k)/P = k
+  have hm : r + P*k ≡ r [MOD P] := by simp [Nat.ModEq]
+  have h := Nat.mod_add_div (r+P*k) P
+  rw [Nat.mod_eq_of_modEq hm hr] at h
+  exact Nat.eq_of_mul_eq_mul_left (by omega : 0 < P) (Nat.add_left_cancel h)
 
 theorem exact_card_and_capacity (X : ℕ) (b : BlockLabel) (θ : CRTKey)
     (r P A B : ℕ) (hP : 0 < P)
@@ -283,5 +304,96 @@ theorem signed_index_sum (X : ℕ) (b : BlockLabel) (θ : CRTKey) (r P : ℕ)
   change (∑ p ∈ crtFiber X b θ, pairWeight X p) = _
   rw [heq, Finset.sum_image]
   exact fun _ _ _ _ h => index_injective θ r P hP h
+
+/-- First natural row strictly above the lower radial endpoint.
+Taking the signed floor before clamping also covers windows wider than X. -/
+def lowerRow (X n : ℕ) : ℕ :=
+  (⌊((X : ℝ) - windowWidth X) / (n : ℝ)⌋ + 1 : ℤ).toNat
+
+def clipLo (X : ℕ) (b : BlockLabel) (θ : CRTKey) : ℕ :=
+  max (max b.1 (vaughanCut X + 1)) (max (lowerRow X θ.1.1) (lowerRow X θ.1.2))
+
+def clipHi (X : ℕ) (b : BlockLabel) (θ : CRTKey) : ℕ :=
+  min (2*b.1) (min (X/θ.1.1+1) (X/θ.1.2+1))
+
+private theorem lowerRow_le {X n m : ℕ} (hn : 0 < n) :
+    lowerRow X n ≤ m ↔ (X : ℝ) - windowWidth X < (m : ℝ)*n := by
+  unfold lowerRow
+  rw [Int.toNat_le, ← Int.lt_iff_add_one_le, Int.floor_lt, Int.cast_natCast]
+  exact div_lt_iff₀ (by exact_mod_cast hn)
+
+/-- The concrete half-open interval is equivalent to all row-size tests on
+both original columns together. -/
+theorem clip_iff {X m : ℕ} {b : BlockLabel} {θ : CRTKey}
+    (h₁ : 0 < θ.1.1) (h₂ : 0 < θ.1.2) :
+    (clipLo X b θ ≤ m ∧ m < clipHi X b θ) ↔
+      b.1 ≤ m ∧ m < 2*b.1 ∧ vaughanCut X < m ∧
+      ((X : ℝ)-windowWidth X < (m : ℝ)*θ.1.1 ∧ m*θ.1.1 ≤ X) ∧
+      ((X : ℝ)-windowWidth X < (m : ℝ)*θ.1.2 ∧ m*θ.1.2 ≤ X) := by
+  simp only [clipLo, clipHi, max_le_iff, lt_min_iff, lowerRow_le h₁, lowerRow_le h₂,
+    Nat.lt_succ_iff, Nat.succ_le_iff, Nat.le_div_iff_mul_le h₁, Nat.le_div_iff_mul_le h₂]
+  tauto
+
+theorem fiber_row_clip {X : ℕ} {b : BlockLabel} {θ : CRTKey} {p : PairLabel}
+    (h₁ : 0 < θ.1.1) (h₂ : 0 < θ.1.2) (hp : p ∈ crtFiber X b θ) :
+    clipLo X b θ ≤ row p.1 ∧ row p.1 < clipHi X b θ := by
+  have hd := crtFiber_row_dyadic_bounds hp
+  have hr := crtFiber_row_radial_bounds hp
+  have hpair := Finset.mem_product.mp (Finset.mem_filter.mp (crtFiber_mem_genuine hp)).1
+  have hv : vaughanCut X < row p.1 := (Finset.mem_filter.mp
+    (mem_ports_properties hpair.1).1).2.1
+  exact (clip_iff h₁ h₂).2 ⟨hd.1, hd.2, hv, ⟨hr.1.1, by exact_mod_cast hr.1.2⟩,
+    ⟨hr.2.1, by exact_mod_cast hr.2.2⟩⟩
+
+/-- Canonical reindexing using both exact radial endpoints. -/
+theorem canonical_clipped_fiber (X : ℕ) (b : BlockLabel) (θ : CRTKey)
+    (h₁ : Nat.Coprime θ.1.1 θ.2.1) (h₂ : Nat.Coprime θ.1.2 θ.2.2)
+    (hd : 0 < θ.2.1) (he : 0 < θ.2.2) (ho : Odd θ.2.1) (ho' : Odd θ.2.2)
+    (hn : 0 < θ.1.1) (hv : 0 < θ.1.2)
+    (hcol : θ.1.1 ≡ θ.1.2 [MOD Nat.gcd θ.2.1 θ.2.2]) :
+    let h := (column_compatibility h₁ h₂ hd he ho).mpr hcol
+    let hc := twoCoprimePeriod ho ho'
+    let r := oddRoot h hc
+    let P := 2 * crtPeriod θ
+    crtFiber X b θ = (indices X b θ r P (clipLo X b θ) (clipHi X b θ)).image (fun k => pairAt θ (r+P*k)) :=
+  canonical_fiber_on X b θ h₁ h₂ hd he ho ho' hcol _ _ (fun _ hp => fiber_row_clip hn hv hp)
+
+/-- Odd original rows in a fixed actual fiber agree modulo twice the lcm. -/
+theorem actual_odd_period {X : ℕ} {b : BlockLabel} {θ : CRTKey} {p q : PairLabel}
+    (hp : p ∈ crtFiber X b θ) (hq : q ∈ crtFiber X b θ) :
+    row p.1 ≡ row q.1 [MOD 2 * crtPeriod θ] := by
+  have portsP := Finset.mem_product.mp (Finset.mem_filter.mp (crtFiber_mem_genuine hp)).1
+  have portsQ := Finset.mem_product.mp (Finset.mem_filter.mp (crtFiber_mem_genuine hq)).1
+  have p₁ := mem_ports_odd (fun _ h => block_mem_odd h) portsP.1
+  have p₂ := mem_ports_odd (fun _ h => block_mem_odd h) portsP.2
+  have q₁ := mem_ports_odd (fun _ h => block_mem_odd h) portsQ.1
+  have hc : Nat.Coprime 2 (crtPeriod θ) := by
+    rw [← crtFiber_period_eq hp]
+    exact twoCoprimePeriod p₁.2.2.1 p₂.2.2.1
+  exact (Nat.modEq_and_modEq_iff_modEq_mul hc).mp
+    ⟨(Nat.odd_iff.mp p₁.1).trans (Nat.odd_iff.mp q₁.1).symm, crtFiber_common_period hp hq⟩
+
+/-- The strict left endpoint of the radial interval permits equality in the
+width test. A singleton's signed weight remains the one from the source. -/
+theorem singleton_of_odd_radial_width (X : ℕ) (b : BlockLabel) (θ : CRTKey)
+    (hwidth : windowWidth X ≤ (2 * (crtPeriod θ : ℝ)) * max θ.1.1 θ.1.2) :
+    (crtFiber X b θ).card ≤ 1 := by
+  let n := max θ.1.1 θ.1.2
+  have radial {p : PairLabel} (hp : p ∈ crtFiber X b θ) :
+      (X : ℝ) - windowWidth X < (row p.1 : ℝ) * n ∧ (row p.1 : ℝ) * n ≤ X := by
+    rcases le_total θ.1.1 θ.1.2 with h | h
+    · simpa [n, max_eq_right h] using (crtFiber_row_radial_bounds hp).2
+    · simpa [n, max_eq_left h] using (crtFiber_row_radial_bounds hp).1
+  have no_lt {p q : PairLabel} (hp : p ∈ crtFiber X b θ) (hq : q ∈ crtFiber X b θ)
+      (hlt : row p.1 < row q.1) : False := by
+    have hg := (actual_odd_period hp hq).add_le_of_lt hlt
+    have hg' : (row p.1 : ℝ) + 2*(crtPeriod θ : ℝ) ≤ row q.1 := by exact_mod_cast hg
+    have hmul := mul_le_mul_of_nonneg_right hg' (Nat.cast_nonneg n : (0 : ℝ) ≤ n)
+    change windowWidth X ≤ (2 * (crtPeriod θ : ℝ)) * n at hwidth
+    nlinarith [(radial hp).1, (radial hq).2]
+  apply Finset.card_le_one.mpr
+  intro p hp q hq
+  apply crtFiber_row_injective X b θ hp hq
+  exact le_antisymm (le_of_not_gt (no_lt hq hp)) (le_of_not_gt (no_lt hp hq))
 
 end GRWTSK.NumberTheory.MultiplicativeNumberTheory.ShiftTwoOddRowIndex

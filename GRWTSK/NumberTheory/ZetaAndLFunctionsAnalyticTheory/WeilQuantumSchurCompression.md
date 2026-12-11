@@ -3,8 +3,10 @@
 Local mathematical attribution: grwtsk contributors. AI-assisted construction.
 Coordination: [#1880](https://github.com/grwtsk/math/issues/1880), continuations of #1875 and #1877.
 Inspected source baseline: bc32977584864b4fe12d752b08459fd77169331d.
-Status: new Lean source proof candidate; elaboration, kernel replay, transitive
-axiom audit and independent review NOT_RUN. No toolchain was available here.
+The initial publication recorded the Lean checks as unperformed. The two-prime
+continuation supplies an explicit nonnegativity proof for the weighted remainder
+and checks the six declarations in the pinned toolchain. The updated verification
+scope is recorded in [Two-prime Schur alignment](WeilTwoPrimeSchurAlignment.md).
 The operational simulation, interval boxes and run records are separate from
 this pure mathematical source. No claim of a new independent RH proof.
 

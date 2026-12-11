@@ -4,7 +4,8 @@ Released under the MIT license as described in the file LICENSE.
 Authors: grwtsk contributors
 -/
 import GRWTSK.NumberTheory.MultiplicativeNumberTheory.ShiftTwoRadialSource
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Data.Nat.Log
 
 /-!
 # The reduced shift-two arithmetic dispersion problem
@@ -15,10 +16,9 @@ actual Möbius weights. Here the complete dyadic mask is fixed, the exceptional
 sectors and CRT fibers are defined, and the finite return to the twin-prime
 witness problem is made explicit.
 
-SOURCE_CANDIDATE. Elaboration, transitive axiom audit, fresh kernel replay:
-NOT_RUN. Analytic estimates are separate propositions, not declarations of
-axioms or admitted proofs. No signed dispersion or twin-prime theorem is
-claimed unconditionally.
+The adjacent ShiftTwoOddRowIndex.md records verification of the finite CRT
+and block inventory results. The signed dispersion estimates used in the
+return to twin-prime witnesses remain explicit hypotheses.
 -/
 
 set_option autoImplicit false
@@ -195,7 +195,7 @@ theorem largeDet_iff_actual {X : ℕ} {I : Finset (ℕ × ℕ)} {D : ℕ} {pq : 
   rw [abs_mul, abs_of_pos hg, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)] at habs
   unfold largeDet
   rw [← habs, mul_comm (commonDivisor pq : ℝ)]
-  exact mul_lt_mul_right hg
+  exact mul_lt_mul_iff_left₀ hg
 
 def smallGcdPairs (X : ℕ) (b : BlockLabel) : Finset PairLabel := by
   classical
@@ -345,7 +345,7 @@ def muR (n : ℕ) : ℝ := (ArithmeticFunction.moebius n : ℝ)
 
 def sharpLambda (A : ℝ) (v : ℕ) : ℝ := by
   classical
-  exact ∑ d ∈ v.divisors.filter (fun d => (d : ℝ) ≤ A),
+  exact ∑ d ∈ v.divisors.filter (fun d : ℕ => (d : ℝ) ≤ A),
     muR d * Real.log (A / d)
 
 def sharpCenter (X : ℕ) : ℝ :=
@@ -505,14 +505,15 @@ theorem smoothBlock_abs_bound (X : ℕ) (b : BlockLabel) (hb : 0 < b.1) :
   have hm : (0 : ℝ) < b.1 := by exact_mod_cast hb
   have hc : 0 ≤ ((mobiusRows X b).card : ℝ) / b.1 :=
     div_nonneg (Nat.cast_nonneg _) hm.le
+  unfold outerFactor
   apply (sq_le_sq₀ (abs_nonneg _) (mul_nonneg (Real.sqrt_nonneg _)
     (Real.sqrt_nonneg _))).mp
-  rw [sq_abs, mul_pow, outerFactor, Real.sq_sqrt hc,
+  rw [sq_abs, mul_pow, Real.sq_sqrt hc,
     Real.sq_sqrt (blockEnergy_nonneg X b), blockEnergy_eq]
   calc
     _ ≤ ((mobiusRows X b).card : ℝ) * ∑ m ∈ blockRows X b, (smoothRow X b m)^2 :=
       smoothBlock_sq_bound X b
-    _ = _ := by field_simp [hm.ne'] <;> ring
+    _ = _ := by field_simp [hm.ne']
 
 def energyError (X : ℕ) (b : BlockLabel) : ℝ :=
   |blockEnergy X b - coreRemainder X b|
@@ -643,7 +644,7 @@ theorem strict_slack {a δ u η : ℝ} (ha : 0 < a) (hδ : 0 < δ)
   have hρ : 0 < ρ := div_pos (mul_pos ha hη) hd
   have hH' : a * H = δ * u := by
     dsimp [H]
-    field_simp [ha.ne'] <;> ring
+    field_simp [ha.ne']
   have hρ' : ρ * (2 * (H + 1 + δ)) = a * η := by
     dsimp only [ρ]
     exact div_mul_cancel₀ _ hd.ne'
@@ -686,7 +687,7 @@ theorem infinitude_of_aggregate (hA : AnalyticSuppliers)
       normalization X * (twinMargin * windowMass X) := by
     convert hγ using 1 <;> ring
   exact ⟨X, outerDensityLimit + ρ, hb X (by omega), hr X (by omega),
-    hd X (by omega), (mul_lt_mul_left hn).mp hnorm⟩
+    hd X (by omega), lt_of_mul_lt_mul_left hnorm hn.le⟩
 
 
 /-! ## Exact clipped CRT fibers
@@ -814,16 +815,15 @@ theorem crtFiber_card_le_one_of_width (X : ℕ) (b : BlockLabel) (θ : CRTKey)
   apply Finset.card_le_one.mpr
   intro p hp q hq
   apply crtFiber_row_injective X b θ hp hq
+  change row p.1 = row q.1
   have hp' := hclip p hp
   have hq' := hclip q hq
   have hm := crtFiber_common_period hp hq
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hlt
-  · have hd := (Nat.modEq_iff_dvd' hlt.le).mp hm
-    have hgap := Nat.le_of_dvd (show 0 < row q.1 - row p.1 by omega) hd
+  · have hgap := hm.add_le_of_lt hlt
     omega
-  · have hd := (Nat.modEq_iff_dvd' hlt.le).mp hm.symm
-    have hgap := Nat.le_of_dvd (show 0 < row p.1 - row q.1 by omega) hd
+  · have hgap := hm.symm.add_le_of_lt hlt
     omega
 
 /-- Actual row clipping, with the original odd mask and radial endpoints
@@ -882,6 +882,7 @@ theorem crtFiber_card_le_one_of_radial_width (X : ℕ) (b : BlockLabel) (θ : CR
   apply Finset.card_le_one.mpr
   intro p hp q hq
   apply crtFiber_row_injective X b θ hp hq
+  change row p.1 = row q.1
   have hp' := crtFiber_row_radial_bounds hp
   have hq' := crtFiber_row_radial_bounds hq
   have hP : (X : ℝ) - windowWidth X < (row p.1 : ℝ) * n ∧
@@ -897,15 +898,13 @@ theorem crtFiber_card_le_one_of_radial_width (X : ℕ) (b : BlockLabel) (θ : CR
   have hm := crtFiber_common_period hp hq
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hlt
-  · have hd := (Nat.modEq_iff_dvd' hlt.le).mp hm
-    have hgap := Nat.le_of_dvd (show 0 < row q.1 - row p.1 by omega) hd
-    have hg : crtPeriod θ + row p.1 ≤ row q.1 := by omega
+  · have hg : crtPeriod θ + row p.1 ≤ row q.1 := by
+      simpa only [Nat.add_comm (crtPeriod θ)] using hm.add_le_of_lt hlt
     have hg' : (crtPeriod θ : ℝ) + row p.1 ≤ row q.1 := by exact_mod_cast hg
     have hmul := mul_le_mul_of_nonneg_right hg' (Nat.cast_nonneg n : (0 : ℝ) ≤ n)
     nlinarith [hP.1, hQ.2]
-  · have hd := (Nat.modEq_iff_dvd' hlt.le).mp hm.symm
-    have hgap := Nat.le_of_dvd (show 0 < row p.1 - row q.1 by omega) hd
-    have hg : crtPeriod θ + row q.1 ≤ row p.1 := by omega
+  · have hg : crtPeriod θ + row q.1 ≤ row p.1 := by
+      simpa only [Nat.add_comm (crtPeriod θ)] using hm.symm.add_le_of_lt hlt
     have hg' : (crtPeriod θ : ℝ) + row q.1 ≤ row p.1 := by exact_mod_cast hg
     have hmul := mul_le_mul_of_nonneg_right hg' (Nat.cast_nonneg n : (0 : ℝ) ≤ n)
     nlinarith [hQ.1, hP.2]
