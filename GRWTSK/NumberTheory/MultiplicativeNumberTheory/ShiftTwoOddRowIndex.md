@@ -2,7 +2,7 @@
 
 Local attribution: grwtsk contributors.
 
-The result is a bijection between an ordered fiber of #1884 and a filtered interval of integer indices. It preserves the original port labels, cardinality, and signed weight. All statements below refer to commit `95e277aa7e948168e0e9099e2bfc428266abef97`.
+The result is a bijection between an ordered fiber of #1884 and a filtered interval of integer indices. It preserves the original port labels, cardinality, and signed weight. The definitions of the fiber, block mask and weights come from the arithmetic core at `95e277aa7e948168e0e9099e2bfc428266abef97`. The checked declarations use those same definitions.
 
 ## 1. Data fixed by the source
 
@@ -144,6 +144,50 @@ At $X=1024$, $M=64,N=4$, take $(n_1,n_2)=(5,7)$ and $(d_1,d_2)=(3,5)$. Here $V=2
 
 From the repository root, run `python3 verification/shift_two_odd_rows.py` with Python 3.10 or later. It compares the independent forward scan and CRT enumeration at 142,805 combinations, including incompatible keys, even inputs, empty windows, rational widths, modulus one, and repeated divisors. It checks 1,225 full periods and 509 inventories, and reports the example above. These checks use exact integer and rational arithmetic; the proof above justifies the equivalent integer window used for the literal example. The generic scan isolates the row-dependent tests and assumes any desired key-only block/core cuts have already been applied. The finite verification fixture is [shift_two_odd_rows.py](../../../verification/shift_two_odd_rows.py).
 
-`ShiftTwoOddRowIndex.lean` imports the pinned arithmetic-core module. It supplies proof scripts for CRT compatibility in residue and column coordinates, the canonical odd representative, exact half-open index bounds, reconstruction of the source fiber, its capacity, and the signed sum. The explicit formulas for the two radial endpoints are proved above. `ShiftTwoBlockInventory.lean` supplies candidates for the finite band, a $3(s+1)$ inventory bound by a residue injection, and the finite normalized inequality. The sharpened $3s$ diagonal count, infinite-product bounds, and limiting implication are proved above. Lean elaboration, fresh kernel replay, transitive axiom auditing, and independent mathematical review are all `NOT_RUN` for these candidates. The pinned upstream module itself is marked SOURCE_CANDIDATE.
+### Lean statements and reproduction
+
+All theorem names below have the prefix `GRWTSK.NumberTheory.MultiplicativeNumberTheory`. [Odd-row indexing](ShiftTwoOddRowIndex.lean) · [Dyadic inventory](ShiftTwoBlockInventory.lean) · [Shared arithmetic core](ShiftTwoArithmeticCore.lean)
+
+| Module | Theorems | Conclusion |
+|---|---|---|
+| `ShiftTwoOddRowIndex` | `column_compatibility`, `odd_class`, `raw_class` | The compatible divisibility equations and oddness impose one class modulo twice the lcm. |
+| `ShiftTwoOddRowIndex` | `clip_iff`, `canonical_clipped_fiber`, `quotient_at_index` | Intersecting both strict lower and inclusive upper radial windows with the row cuts gives an exact half-open interval. Reconstructing a pair from a retained index gives the original fiber and division of its row by the period recovers the index. |
+| `ShiftTwoOddRowIndex` | `exact_card_and_capacity`, `signed_index_sum` | The retained index count equals the actual cardinality, and the reindexed sum uses the original signed pair weight. |
+| `ShiftTwoOddRowIndex` | `actual_odd_period`, `singleton_of_odd_radial_width` | Any two actual rows agree modulo the doubled period. A width at most that period times the larger column gives cardinality at most one, including equality. |
+| `ShiftTwoBlockInventory` | `blockBand`, `blocks_card_le`, `blocks_card_le_three_log2` | Under $H\le X/2$ the strict product band gives at most three column scales per row. If $X\ge1$, the actual column cut forces $n\ge2$ and excludes row scale $2^{\lfloor\log_2 X\rfloor}$, giving the bound $3\lfloor\log_2 X\rfloor$. |
+| `ShiftTwoBlockInventory` | `gamma_uniform_three_log2` | Given a nonnegative normalization, $q\ge0$ and a blockwise bound $R_b^{\rm core}\le q^2$, multiply the sharp count by the normalization and $q$ to bound $\gamma(X)$. |
+
+The diagonal count in section 5 gives a second derivation of the inventory constant. The Lean proof instead injects each block into its row scale and its column exponent modulo three. Two columns in one row with different exponents in the same residue class would differ by a factor of at least eight, contradicting the strict product band.
+
+Lean 4.34.1 (compiler commit `5045d0056413266e57c625dcd7c365b10e377c52`) elaborated both result modules and their eight repository prerequisites against Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`. All three revised Lean files compiled without diagnostics. Fresh `leanchecker` processes replayed each revised module against its imports. Lean’s `#print axioms` covered every public theorem in the two result modules (24 indexing, 5 inventory). The union was `propext`, `Classical.choice` and `Quot.sound`.
+
+A second replay started with an empty Lean kernel environment. It selected all 56 theorem constants under the two result namespaces, including generated declarations, and traversed their types, proof terms, definitions, and inductive dependencies. The resulting closure comprised 18,006 declarations. The replay rejected unsafe or partial declarations and admitted only the three axioms listed above. Every selected theorem was present in the rebuilt environment. The repository fixture performs this check with `lake env lean --run verification/shift_two_odd_rows_kernel.lean` after the module build. [Kernel replay fixture](../../../verification/shift_two_odd_rows_kernel.lean)
+
+From a checkout with the pinned dependencies, the module replays are reproducible with the following commands.
+
+```sh
+ns=GRWTSK.NumberTheory.MultiplicativeNumberTheory
+lake build "$ns.ShiftTwoOddRowIndex" "$ns.ShiftTwoBlockInventory"
+for m in ShiftTwoArithmeticCore ShiftTwoOddRowIndex ShiftTwoBlockInventory; do
+  lake env leanchecker -v "$ns.$m" || exit 1
+done
+```
+
+For the same transitive axiom check, generate one `#print axioms` command per public theorem.
+
+```sh
+dir=GRWTSK/NumberTheory/MultiplicativeNumberTheory
+ns=GRWTSK.NumberTheory.MultiplicativeNumberTheory
+{
+  for m in ShiftTwoOddRowIndex ShiftTwoBlockInventory; do
+    echo "import $ns.$m"
+  done
+  for m in ShiftTwoOddRowIndex ShiftTwoBlockInventory; do
+    awk -v mod="$ns.$m" '/^theorem / { print "#print axioms " mod "." $2 }' "$dir/$m.lean"
+  done
+} | lake env lean --stdin
+```
+
+The Euler-product estimates and the limiting implication in section 5 are analytic arguments in this note. The signed dispersion estimate required by Equation (38) remains open. Independent mathematical review of this extension is `NOT_RUN`.
 
 [Issue #1884 and publication record](https://github.com/grwtsk/math/issues/1884#issuecomment-7581201340) · [Arithmetic core](https://github.com/grwtsk/math/blob/95e277aa7e948168e0e9099e2bfc428266abef97/GRWTSK/NumberTheory/MultiplicativeNumberTheory/ShiftTwoArithmeticCore.lean) · [Cofactor ports](https://github.com/grwtsk/math/blob/95e277aa7e948168e0e9099e2bfc428266abef97/GRWTSK/NumberTheory/MultiplicativeNumberTheory/ShiftTwoCofactorPorts.lean) · [Radial window and coefficients](https://github.com/grwtsk/math/blob/95e277aa7e948168e0e9099e2bfc428266abef97/GRWTSK/NumberTheory/MultiplicativeNumberTheory/ShiftTwoRadialSource.lean)
