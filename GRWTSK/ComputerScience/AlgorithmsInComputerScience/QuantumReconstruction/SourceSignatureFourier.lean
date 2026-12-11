@@ -6,12 +6,9 @@ import GRWTSK.QuantumTheory.QuantumComputation.PathAmplitude
 # Source-bound signature channels and their twisted Born transform
 
 Local attribution: grwtsk contributors. OpenAI ChatGPT formalization assistance.
-SOURCE_PROOF_CANDIDATE; native verification NOT_RUN.
-The path weights, endpoints, selected bit and original Hadamard normalization
-come from CircuitSource and PathAmplitude. A signature function on those
-actual path indices is supplied. Identifying its coordinates with particular
-ordered T occurrences, and proving total mass preservation for the corresponding
-twisted circuits, remain separate implementation/semantics obligations.
+The paths, weights, selected bit and Hadamard count come from CircuitSource and
+PathAmplitude. The generic labeling interface accepts a twisted norm bound.
+MarkedTBounds proves it for the signatures built by MarkedTOccurrences.
 -/
 
 set_option autoImplicit false
@@ -24,6 +21,9 @@ open GRWTSK.QuantumComputation.CircuitSource
 open GRWTSK.QuantumComputation.PathAmplitude
 
 section Pairing
+
+-- Preserve the published typeclass binders on the generic pairing interface.
+set_option linter.unusedSectionVars false
 
 variable {P Y : Type*} [Fintype P] [Fintype Y] [DecidableEq Y]
 
@@ -46,8 +46,8 @@ theorem selectedBorn_pairReal (endpoint : P → Y) (accept : Y → Prop)
   rw [map_sum]
   apply Finset.sum_congr rfl
   intro p _
-  by_cases hp : endpoint p.1 = endpoint p.2 ∧ accept (endpoint p.1) <;>
-    simp [pairReal, hp]
+  unfold pairReal
+  split_ifs <;> rfl
 
 theorem selectedBorn_nonneg (endpoint : P → Y) (accept : Y → Prop)
     [DecidablePred accept] (a : P → ℂ) :
@@ -91,11 +91,11 @@ theorem pairReal_twist (endpoint : P → Y) (accept : Y → Prop)
     (t : Bits n) (p : P × P) :
     pairReal endpoint accept (twistedWeight a label t) p =
       chi t (label p.1+label p.2) * pairReal endpoint accept a p := by
-  by_cases hp : endpoint p.1 = endpoint p.2 ∧ accept (endpoint p.1)
-  · simp [pairReal, hp, twistedWeight, chi_add_right, Complex.star_def,
-      Complex.mul_re, Complex.mul_im]
-    <;> ring
-  · simp [pairReal, hp]
+  unfold pairReal
+  split_ifs
+  · simp [twistedWeight, chi_add_right, Complex.mul_re, Complex.mul_im]
+    ring
+  · simp
 
 theorem channels_fourier (endpoint : P → Y) (accept : Y → Prop)
     [DecidablePred accept] (a : P → ℂ) (label : P → Bits n) (t : Bits n) :
@@ -109,7 +109,7 @@ theorem channels_fourier (endpoint : P → Y) (accept : Y → Prop)
   apply Finset.sum_congr rfl
   intro p _
   rw [Finset.sum_eq_single (label p.1+label p.2)]
-  · simpa only [if_pos rfl] using (pairReal_twist endpoint accept a label t p).symm
+  · simpa only [eq_self, ite_true] using (pairReal_twist endpoint accept a label t p).symm
   · intro e _ he
     simp [Ne.symm he]
   · simp
@@ -148,7 +148,8 @@ theorem endpointWeight_eq_sourceAmplitude (C : Circuit) (x : Basis C.qubits) :
   rw [Finset.sum_div]
   apply Finset.sum_congr rfl
   intro p _
-  by_cases hp : (sourcePaths C)[p].1=x <;> simp [hp]
+  dsimp only
+  split_ifs <;> simp_all
 
 def sourceChannels (C : Circuit) {n : Nat} (label : PathIndex C → Bits n) :
     Bits n → ℝ :=
@@ -216,6 +217,6 @@ theorem four_t_path {q : Nat} (w : Fin q) (x : Basis q) (r : ZMod 8) :
       Gate.one OneGate.t w, Gate.one OneGate.t w] [(x,r)] =
       [(x, r + if x w then 4 else 0)] := by
   cases h : x w <;> simp [runPaths, stepPaths, stepPath, h, add_assoc]
-  <;> norm_num
+  all_goals norm_num
 
 end GRWTSK.QuantumReconstruction.SourceSignatureFourier

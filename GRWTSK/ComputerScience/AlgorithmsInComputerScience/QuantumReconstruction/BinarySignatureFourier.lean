@@ -1,11 +1,15 @@
 /- Copyright (c) 2026 grwtsk contributors. Released under MIT license. -/
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Fintype.Pi
 
 /-!
 # Binary Fourier energy and affine-cell contraction
 
 Local attribution: grwtsk contributors. OpenAI ChatGPT formalization assistance.
-SOURCE_PROOF_CANDIDATE; native elaboration/kernel/axiom audit NOT_RUN.
+The concrete occurrence application is proved in MarkedTBounds.
 Concrete binary characters are defined on Fin n → ZMod 2. The probability
 bounds are explicit assumptions in the energy theorem; the adjacent source
 module relates the transform to the actual finite Born pairing.
@@ -32,11 +36,17 @@ theorem size_pos (n : Nat) : 0 < size n := by
   exact_mod_cast (Fintype.card_pos : 0 < Fintype.card (Bits n))
 
 theorem size_eq (n : Nat) : size n = (2 : ℝ)^n := by
-  simp [size, Bits, Fintype.card_fun, ZMod.card]
+  simp [size, Bits, ZMod.card]
 
 theorem binarySign_add (a b : ZMod 2) :
     binarySign (a+b) = binarySign a * binarySign b := by
-  fin_cases a <;> fin_cases b <;> norm_num [binarySign]
+  let v : ZMod 2 → ℤ := fun x => if x=0 then 1 else -1
+  have table : ∀ x y : ZMod 2, (if x+y=0 then (1:ℤ) else -1) =
+      (if x=0 then 1 else -1) * (if y=0 then 1 else -1) := by decide
+  have hv (x : ZMod 2) : ((v x : ℤ) : ℝ) = binarySign x := by
+    by_cases h : x=0 <;> simp [v,binarySign,h]
+  rw [← hv, ← hv, ← hv, ← Int.cast_mul]
+  exact congrArg (fun z : ℤ => (z : ℝ)) (table a b)
 
 theorem binarySign_abs (a : ZMod 2) : |binarySign a| = 1 := by
   by_cases h : a = 0 <;> simp [binarySign, h]
@@ -89,8 +99,8 @@ theorem add_zero_iff_equal {n : Nat} (a b : Bits n) :
 def translation {n : Nat} (z : Bits n) : Bits n ≃ Bits n where
   toFun x := x+z
   invFun x := x+z
-  left_inv x := by rw [add_assoc, self_add_zero, add_zero]
-  right_inv x := by rw [add_assoc, self_add_zero, add_zero]
+  left_inv x := by change (x+z)+z=x; rw [add_assoc, self_add_zero, add_zero]
+  right_inv x := by change (x+z)+z=x; rw [add_assoc, self_add_zero, add_zero]
 
 theorem sum_chi {n : Nat} (t : Bits n) :
     (∑ x : Bits n, chi x t) = if t=0 then size n else 0 := by
@@ -111,13 +121,13 @@ theorem sum_chi {n : Nat} (t : Bits n) :
     have hsum := Equiv.sum_comp (translation z) (fun x => chi x t)
     change (∑ x : Bits n, chi (x+z) t) = _ at hsum
     simp only [chi_add_left, hz, mul_neg, mul_one, Finset.sum_neg_distrib] at hsum
-    rw [if_neg ht]
+    simp only [ht, ite_false]
     linarith
 
 theorem orthogonal {n : Nat} (a b : Bits n) :
     (∑ t : Bits n, chi t a * chi t b) = if a=b then size n else 0 := by
   simp_rw [← chi_add_right]
-  rw [sum_chi, add_zero_iff_equal]
+  simp only [sum_chi, add_zero_iff_equal]
 
 def fourier {n : Nat} (W : Bits n → ℝ) (t : Bits n) : ℝ :=
   ∑ e, chi t e * W e
