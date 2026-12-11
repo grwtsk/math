@@ -1,0 +1,5 @@
+[
+  {"family":"nested conjunction elimination","statement":"theorem candidate (p q r : Prop) (h : p ∧ (q ∧ r)) : q ∧ r"},
+  {"family":"proposition implication composition","statement":"theorem candidate (p q r : Prop) (f : p → q) (g : q → r) (h : p) : r"},
+  {"family":"integer additive cancellation","statement":"theorem candidate (a b c : Int) (h : a + c = b + c) : a = b"}
+]
