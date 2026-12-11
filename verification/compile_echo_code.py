@@ -221,6 +221,70 @@ def signed_count(dimension, columns):
     return 2 * sum(w % 8 == 0 for w in weights) - len(weights)
 
 
+def prefix_and_gates(m):
+    gates = []
+    for i in range(1, m + 1):
+        target = m + i
+        previous = 0 if i == 1 else target - 1
+        gates.extend([("H", target), ("CCZ", previous, i, target), ("H", target)])
+    return gates
+
+
+def check_prefix_and():
+    compiled = dense_checks = 0
+    for m in range(2, 9):
+        unitary = prefix_and_gates(m)
+        echo = unitary + [("Z", 2*m)] + unitary[::-1]
+        width = 2*m+1
+        all_ones = (1 << (m+1))-1
+        for source in range(all_ones+1):
+            d, exponent, columns = compile_amplitude(width, echo, source, source)
+            assert (d, exponent) == (3*m-2, 4*m-2)
+            compiled += 1
+            if m <= 3:
+                sign = -1 if source == all_ones else 1
+                numerator, h = direct(width, echo, source)
+                assert h == 4*m and numerator[source] == sign * (1 << (h//2))
+                assert signed_count(d, columns) == sign * (1 << (2*m-1))
+                dense_checks += 1
+    return compiled, dense_checks
+
+
+def check_and_with_clique():
+    """Both a tiny ordinary bias and a clique restriction on the same code."""
+    checked = enumerated = 0
+    for m in range(2, 10):
+        first = 2 * m + 1
+        anchor = first + m
+        unitary = prefix_and_gates(m)
+        unitary.extend(("H", i) for i in range(first, anchor + 1))
+        unitary.extend(("CCZ", i, j, anchor)
+                       for i, j in combinations(range(first, anchor), 2))
+        unitary.extend([("H", first), ("CX", 2 * m, first)])
+        echo = unitary + [("Z", first)] + unitary[::-1]
+        all_ones = (1 << (m + 1)) - 1
+        for source in (0, 1, all_ones):
+            d, exponent, columns = compile_amplitude(anchor + 1, echo, source, source)
+            assert (d, exponent) == (4 * m - 1, 6 * m)
+            # Each pre-measurement clique CCZ begins with the two vertex
+            # columns, the anchor column, and the two vertices' parity.
+            vertices = {}
+            for j, (u, v) in enumerate(combinations(range(m), 2)):
+                start = 7 * (m + j)
+                a, b, _, pair = columns[start:start + 4]
+                assert vertices.setdefault(u, a) == a
+                assert vertices.setdefault(v, b) == b and pair == a ^ b
+            assert len(solve([vector << 1 for vector in vertices.values()])) == m
+            if m <= 3:
+                sign = -1 if source == all_ones else 1
+                assert signed_count(d, columns) == sign * (1 << (3 * m - 1))
+                numerator, h = direct(anchor + 1, echo, source)
+                assert 2 * numerator[source] == sign * (1 << (h // 2))
+                enumerated += 1
+            checked += 1
+    return checked, enumerated
+
+
 def main():
     rng = Random(403190)
     checked = 0
@@ -263,6 +327,12 @@ def main():
     print(f"Verified {checked} exact amplitudes against dense simulation, "
           f"and a 96-wire circuit with one CCZ and exact amplitude 3/4 "
           f"using {len(columns)} output columns.")
+    compiled, dense_checks = check_prefix_and()
+    print(f"Verified rank and normalization on {compiled} prefix-AND echoes; "
+          f"{dense_checks} also passed dense simulation and exhaustive codeword sums.")
+    combined, exhaustive = check_and_with_clique()
+    print(f"Verified normalization and clique columns on {combined} combined echoes; "
+          f"{exhaustive} also passed dense simulation and exhaustive codeword sums.")
 
 
 if __name__ == "__main__":
