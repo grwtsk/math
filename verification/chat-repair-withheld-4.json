@@ -1,0 +1,5 @@
+[
+  {"family":"integer sign dichotomy","statement":"theorem candidate (x : Int) : x < 0 ∨ 0 ≤ x"},
+  {"family":"boolean equality symmetry","statement":"theorem candidate (a b : Bool) (h : a = b) : b = a"},
+  {"family":"logical weakening under a disjunction","statement":"theorem candidate (p q r : Prop) (f : p → q) (h : p) : r ∨ q"}
+]
