@@ -118,7 +118,7 @@ variable {E H V : Type*}
 
 /-- The physical residual represents minus the energy-dual residual on the
 entire complement. Coercivity then bounds the dual penalty by `‖R x‖² / δ`. -/
-private theorem residual_penalty_le (embed : E →L[ℂ] H)
+theorem residual_penalty_le (embed : E →L[ℂ] H)
     (C : V →L⋆[ℂ] StrongDual ℂ E) (X : V →L[ℂ] E) (R : V → H)
     {δ : ℝ} (hδ : 0 < δ) (hfloor : ∀ z, δ * ‖embed z‖ ^ 2 ≤ ‖z‖ ^ 2)
     (hrep : ∀ x z, residual C X x z = -inner ℂ (R x) (embed z)) (x : V) :
