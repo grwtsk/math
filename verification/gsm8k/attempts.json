@@ -1,0 +1,149 @@
+{
+  "train": [
+    {
+      "compiler": {
+        "c": "int answer(void) { return ((48 / 2) + 48); }\n",
+        "circuit": "width 32\nx 3\nx 6\n",
+        "id": "train/1",
+        "llvm": "define i32 @answer() {\nb0:\n  %r1 = add i32 0, 48\n  %r2 = add i32 0, 2\n  %r3 = sdiv i32 %r1, %r2\n  %r4 = add i32 0, 48\n  %r5 = add i32 %r3, %r4\n  ret i32 %r5\n}\n",
+        "math_revision": "67de56c9d30fd13364d49cc359c17903627178c6",
+        "postfix": "48 2 / 48 +",
+        "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[32];\ncreg c[32];\nx q[3];\nx q[6];\nmeasure q -> c;\n",
+        "question_sha256": "73429d562982300e6643d83a84428a22e0656773b67dad037d2de2f8bc0b45b9",
+        "stage2_sha256": "7159d135755bb5b1dd463669185a3831690f8a363f74dd1ce0ea9e4332722925"
+      },
+      "attempts": [
+        {
+          "axioms": [],
+          "body": "omega",
+          "candidate_sha256": "a6b4c7252b3b208e35286090604f49d70802d2dfd061d3c29f90075ffe175df2",
+          "diagnostic": "Candidate.lean:6:2: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "intros\nsolve_by_elim (maxDepth := 4) [Eq.trans, Nat.le_trans]",
+          "candidate_sha256": "553d2b5e0594c8d2ff9b2e42fed949729a9edefd3c9050c45f2bd3e003f7081e",
+          "diagnostic": "Candidate.lean:7:2: error: maximum recursion depth has been reached\nuse `set_option maxRecDepth <num>` to increase limit\nuse `set_option diagnostics true` to get diagnostic information\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "body": "set_option maxRecDepth 8192 in decide +kernel",
+          "candidate_sha256": "a02945a415b7dd035b6bc569b1766cc66b731a236c8b61e9434ce0c2f5b62252",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ]
+    }
+  ],
+  "before": [
+    {
+      "attempts": [
+        {
+          "axioms": [],
+          "body": "omega",
+          "candidate_sha256": "7f2d9d7976f008734bc32b9e487cf67c377dcf006ff979db9ac92731dddde9f9",
+          "diagnostic": "Candidate.lean:6:2: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "intros\nsolve_by_elim (maxDepth := 4) [Eq.trans, Nat.le_trans]",
+          "candidate_sha256": "93a6ec476c49dd5a711fc88114bbd10bd64092661773feac848889959e2c8827",
+          "diagnostic": "Candidate.lean:7:2: error: maximum recursion depth has been reached\nuse `set_option maxRecDepth <num>` to increase limit\nuse `set_option diagnostics true` to get diagnostic information\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "body": "set_option maxRecDepth 8192 in decide +kernel",
+          "candidate_sha256": "4776cebcc11a071d9cb9ca403d4efee915438ed860bd0ec6fb1cd1ee2ceea679",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "elementary": {
+        "id": "test/1",
+        "postfix": "16 3 4 + - 2 *"
+      },
+      "family": "gsm8k-remainder-revenue",
+      "statement": "theorem candidate : GRWTSK.GradeSchool.certified (((16 : Int) - ((3 : Int) + (4 : Int))) * (2 : Int)) (18) \"define i32 @answer() {\\nb0:\\n  %r1 = add i32 0, 16\\n  %r2 = add i32 0, 3\\n  %r3 = add i32 0, 4\\n  %r4 = add i32 %r2, %r3\\n  %r5 = sub i32 %r1, %r4\\n  %r6 = add i32 0, 2\\n  %r7 = mul i32 %r5, %r6\\n  ret i32 %r7\\n}\\n\" \"OPENQASM 2.0;\\ninclude \\\"qelib1.inc\\\";\\nqreg q[32];\\ncreg c[32];\\nx q[1];\\nx q[4];\\nmeasure q -> c;\\n\" = true"
+    },
+    {
+      "attempts": [
+        {
+          "axioms": [],
+          "body": "omega",
+          "candidate_sha256": "e858359a9a957def2f43c15edb7d3b7658de76da6d33f7152a025094145deee2",
+          "diagnostic": "Candidate.lean:6:2: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n",
+          "status": "rejected"
+        },
+        {
+          "axioms": [],
+          "body": "intros\nsolve_by_elim (maxDepth := 4) [Eq.trans, Nat.le_trans]",
+          "candidate_sha256": "94fcad46f9fdb06844d8acaa46bdac1aa80320959814835c361707807adce2dc",
+          "diagnostic": "Candidate.lean:7:2: error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.\n",
+          "status": "blocked"
+        }
+      ],
+      "elementary": {
+        "id": "test/2",
+        "postfix": "2 1 +"
+      },
+      "family": "gsm8k-add-fractional-quantity",
+      "statement": "theorem candidate : GRWTSK.GradeSchool.certified ((2 : Int) + (1 : Int)) (3) \"define i32 @answer() {\\nb0:\\n  %r1 = add i32 0, 2\\n  %r2 = add i32 0, 1\\n  %r3 = add i32 %r1, %r2\\n  ret i32 %r3\\n}\\n\" \"OPENQASM 2.0;\\ninclude \\\"qelib1.inc\\\";\\nqreg q[32];\\ncreg c[32];\\nx q[0];\\nx q[1];\\nmeasure q -> c;\\n\" = true"
+    }
+  ],
+  "after": [
+    {
+      "attempts": [
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "body": "set_option maxRecDepth 8192 in decide +kernel",
+          "candidate_sha256": "4776cebcc11a071d9cb9ca403d4efee915438ed860bd0ec6fb1cd1ee2ceea679",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "elementary": {
+        "id": "test/1",
+        "postfix": "16 3 4 + - 2 *"
+      },
+      "family": "gsm8k-remainder-revenue",
+      "statement": "theorem candidate : GRWTSK.GradeSchool.certified (((16 : Int) - ((3 : Int) + (4 : Int))) * (2 : Int)) (18) \"define i32 @answer() {\\nb0:\\n  %r1 = add i32 0, 16\\n  %r2 = add i32 0, 3\\n  %r3 = add i32 0, 4\\n  %r4 = add i32 %r2, %r3\\n  %r5 = sub i32 %r1, %r4\\n  %r6 = add i32 0, 2\\n  %r7 = mul i32 %r5, %r6\\n  ret i32 %r7\\n}\\n\" \"OPENQASM 2.0;\\ninclude \\\"qelib1.inc\\\";\\nqreg q[32];\\ncreg c[32];\\nx q[1];\\nx q[4];\\nmeasure q -> c;\\n\" = true"
+    },
+    {
+      "attempts": [
+        {
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "body": "set_option maxRecDepth 8192 in decide +kernel",
+          "candidate_sha256": "6a06704a1a00f1d8b0e7ab722256c74a8bb8f509c86be27db6e5185875d7a005",
+          "diagnostic": "",
+          "status": "verified"
+        }
+      ],
+      "elementary": {
+        "id": "test/2",
+        "postfix": "2 1 +"
+      },
+      "family": "gsm8k-add-fractional-quantity",
+      "statement": "theorem candidate : GRWTSK.GradeSchool.certified ((2 : Int) + (1 : Int)) (3) \"define i32 @answer() {\\nb0:\\n  %r1 = add i32 0, 2\\n  %r2 = add i32 0, 1\\n  %r3 = add i32 %r1, %r2\\n  ret i32 %r3\\n}\\n\" \"OPENQASM 2.0;\\ninclude \\\"qelib1.inc\\\";\\nqreg q[32];\\ncreg c[32];\\nx q[0];\\nx q[1];\\nmeasure q -> c;\\n\" = true"
+    }
+  ]
+}

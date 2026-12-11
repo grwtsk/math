@@ -1,0 +1,27 @@
+{
+  "prompt": "Write a postfix arithmetic expression that models the story, using space-separated whole numbers and + - * / operators. Division truncates toward zero. Respond with the postfix expression alone.",
+  "proposals": [
+    {
+      "sample": "train-1",
+      "model": "google/gemma-4-e2b",
+      "expression": "48 2 / 48 +"
+    },
+    {
+      "sample": "test-1",
+      "model": "google/gemma-4-e2b",
+      "expression": "16 3 4 + - 2 *"
+    },
+    {
+      "sample": "test-2",
+      "model": "google/gemma-4-e2b",
+      "expression": "2 2 / +"
+    },
+    {
+      "sample": "test-2-repair",
+      "model": "google/gemma-4-e2b",
+      "expression": "2 1 +"
+    }
+  ],
+  "repair_diagnostic": "Missing left operand",
+  "inputs": "Only question text on the first proposal. The repair included the rejected expression and parser diagnostic."
+}
