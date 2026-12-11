@@ -1,0 +1,5 @@
+[
+  {"family":"disjunctive image of a two-step implication","statement":"theorem candidate (a b c d : Prop) (f : a → b) (g : b → c) (h : a) : d ∨ c"},
+  {"family":"conjunction of two consequences","statement":"theorem candidate (a b c : Prop) (f : a → b) (g : a → c) (h : a) : b ∧ c"},
+  {"family":"integer interval endpoint exclusion","statement":"theorem candidate (a b c : Int) (h : a ≤ b) (k : b < c) : ¬ a = c"}
+]
