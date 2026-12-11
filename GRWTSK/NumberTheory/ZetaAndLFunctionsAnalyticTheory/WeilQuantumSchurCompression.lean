@@ -1,12 +1,15 @@
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
 
 /-!
 # Source-preserving Schur compiler algebra
 
 Local mathematical attribution: grwtsk contributors.
-Source-proof candidate for issue #1880. Elaboration, kernel replay and
-transitive axiom audit NOT_RUN. No global Weil positivity hypothesis is
-introduced. The analytic instantiation is documented in the companion file.
+Source for issue #1880. The inequalities use finite weighted rates. The analytic instantiation is documented in the companion file.
 -/
 set_option autoImplicit false
 noncomputable section
@@ -18,7 +21,8 @@ theorem reciprocal_remainder (x m s : ℝ)
     s / (x + s) =
       s / (m + s) - s * (x - m) / (m + s)^2 +
       s * (x - m)^2 / ((m + s)^2 * (x + s)) := by
-  field_simp [hx, hm] <;> ring
+  field_simp [hx, hm]
+  ring
 
 /-- Squared-rate grouping is a lower approximation, not a sign clipping. -/
 theorem weighted_group_lower {ι : Type*} [Fintype ι]
@@ -34,7 +38,8 @@ theorem weighted_group_lower {ι : Type*} [Fintype ι]
     calc
       _ ≤ w i * (s / (m + s)) - (s / (m + s)^2) * (w i * (x i - m)) +
           w i * (s * (x i - m)^2 / ((m + s)^2 * (x i + s))) :=
-        le_add_of_nonneg_right (by positivity)
+        le_add_of_nonneg_right (mul_nonneg (hw i) (div_nonneg
+          (mul_nonneg hs (sq_nonneg _)) (mul_nonneg (sq_nonneg _) (hx i).le)))
       _ = w i * (s / (m + s) - s * (x i - m) / (m + s)^2 +
           s * (x i - m)^2 / ((m + s)^2 * (x i + s))) := by ring
       _ = _ := congrArg (fun z : ℝ => w i * z)
@@ -74,7 +79,7 @@ theorem aligned_mixed_floor {d b x y μ q retained : ℝ}
     (hsplit : retained - 2*b*x*y + (d+μ)*y^2 ≤ q) :
     μ * (x^2 + y^2) ≤ q := by
   have he : d * (b^2 / d * x^2) = (b*x)^2 := by
-    field_simp [ne_of_gt hd] <;> ring
+    field_simp [ne_of_gt hd]
   have hr := mul_le_mul_of_nonneg_left hret hd.le
   have hq := mul_le_mul_of_nonneg_left hsplit hd.le
   rw [mul_add, he] at hr
