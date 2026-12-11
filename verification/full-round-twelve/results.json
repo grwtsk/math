@@ -1,0 +1,465 @@
+[
+  {
+    "id": "certificate-length",
+    "family": "encoded-certificates",
+    "split": "heldout",
+    "status": "verified",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/ea0c6ccc07694fae3f7eb84f03ddbc8cde68d06cf1edd456d4ae17bb0ef00c94/Candidate.lean",
+        "sha256": "ea0c6ccc07694fae3f7eb84f03ddbc8cde68d06cf1edd456d4ae17bb0ef00c94",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/c99762df2ea2f21bc4e80ed316e635b812b72c9a9fdc8eab609bca8863bd19a3/Candidate.lean",
+        "sha256": "c99762df2ea2f21bc4e80ed316e635b812b72c9a9fdc8eab609bca8863bd19a3",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/715e58e24a9e6be264cfb3c633a723e7d24e9399a8a405d25486179127f9242e/Candidate.lean",
+        "sha256": "715e58e24a9e6be264cfb3c633a723e7d24e9399a8a405d25486179127f9242e",
+        "status": "verified",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fences-ordered",
+    "family": "closed-interval",
+    "split": "train",
+    "status": "verified",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/f598aa1ba347505bbc3107a4cf57045d7c598e7002524bc128218a56399b242e/Candidate.lean",
+        "sha256": "f598aa1ba347505bbc3107a4cf57045d7c598e7002524bc128218a56399b242e",
+        "status": "verified",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "left-fence",
+    "family": "closed-interval",
+    "split": "train",
+    "status": "verified",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/b1ec2cd13f0985fdca30b5736cb1653065b99cab27a8d2c5f7d7851a40357408/Candidate.lean",
+        "sha256": "b1ec2cd13f0985fdca30b5736cb1653065b99cab27a8d2c5f7d7851a40357408",
+        "status": "verified",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "p-equals-bqp",
+    "family": "uniform-decision-classes",
+    "split": "target",
+    "status": "rejected",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/c851cf10a4993dabef6909a561fb677734904c2b3065e04b71804df0cd547529/Candidate.lean",
+        "sha256": "c851cf10a4993dabef6909a561fb677734904c2b3065e04b71804df0cd547529",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/40ea4e748d22c97a570dac63722d76d5a24ba3f68440b66e91d01d9d1e64df24/Candidate.lean",
+        "sha256": "40ea4e748d22c97a570dac63722d76d5a24ba3f68440b66e91d01d9d1e64df24",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/5291a251a0e0c3ac406743fd29c77192ee23b5c583bc43cf0e421bee6dac8623/Candidate.lean",
+        "sha256": "5291a251a0e0c3ac406743fd29c77192ee23b5c583bc43cf0e421bee6dac8623",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/714d99740977e49fc03d7d274117dfc12c02cd7d88b7893e645f83c629b7328d/Candidate.lean",
+        "sha256": "714d99740977e49fc03d7d274117dfc12c02cd7d88b7893e645f83c629b7328d",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/9a3d92659489d645b17e574b0ab87626ffe7a1ebb4232cccd3fb1ea1691fc585/Candidate.lean",
+        "sha256": "9a3d92659489d645b17e574b0ab87626ffe7a1ebb4232cccd3fb1ea1691fc585",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/ddf685734821bc1cd8b994bcb181cbc7618e67fbf8f1f8d0df309532b5975bb5/Candidate.lean",
+        "sha256": "ddf685734821bc1cd8b994bcb181cbc7618e67fbf8f1f8d0df309532b5975bb5",
+        "status": "rejected",
+        "axioms": []
+      }
+    ]
+  },
+  {
+    "id": "preprocess-preserves-labels",
+    "family": "translated-inputs",
+    "split": "heldout",
+    "status": "verified",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/c0338729de0a6efbf6ac17d47c71251f2bc5c3028f857a6f9c7624a7678d6733/Candidate.lean",
+        "sha256": "c0338729de0a6efbf6ac17d47c71251f2bc5c3028f857a6f9c7624a7678d6733",
+        "status": "verified",
+        "axioms": []
+      }
+    ]
+  },
+  {
+    "id": "smaller-cost",
+    "family": "running-time",
+    "split": "train",
+    "status": "verified",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/cae1998a1ca9292a09870841404aefc33aea6d98239ea6db1e937f844e0bccbc/Candidate.lean",
+        "sha256": "cae1998a1ca9292a09870841404aefc33aea6d98239ea6db1e937f844e0bccbc",
+        "status": "verified",
+        "axioms": []
+      }
+    ]
+  },
+  {
+    "id": "tally-excludes-tie",
+    "family": "election-tallies",
+    "split": "heldout",
+    "status": "verified",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/5e228fab847666b3b324485fd6c686676f1d75316857e8c3948dc5fdf8aa3e5d/Candidate.lean",
+        "sha256": "5e228fab847666b3b324485fd6c686676f1d75316857e8c3948dc5fdf8aa3e5d",
+        "status": "verified",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tally-feasible",
+    "family": "election-tallies",
+    "split": "heldout",
+    "status": "verified",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/a5ca9f1b191cd1a3fb2f3915caef2eb4636c0299ac2e15159f1fa6c7ecbf53d8/Candidate.lean",
+        "sha256": "a5ca9f1b191cd1a3fb2f3915caef2eb4636c0299ac2e15159f1fa6c7ecbf53d8",
+        "status": "verified",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "two-agreements",
+    "family": "decision-labels",
+    "split": "train",
+    "status": "verified",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-decision-concepts/82527700dd3942dd540e8cae24dc300c61c1bd63cbf9c829638cf866f2805d4e/Candidate.lean",
+        "sha256": "82527700dd3942dd540e8cae24dc300c61c1bd63cbf9c829638cf866f2805d4e",
+        "status": "verified",
+        "axioms": []
+      }
+    ]
+  },
+  {
+    "id": "double-resolution",
+    "family": "grid-rescaling",
+    "split": "heldout",
+    "status": "verified",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/8e58d5a54840732cb8ff9abeb3f90b33add45fc6a692557724bb6debe569de77/Candidate.lean",
+        "sha256": "8e58d5a54840732cb8ff9abeb3f90b33add45fc6a692557724bb6debe569de77",
+        "status": "verified",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lower-third-below-half",
+    "family": "exact-third-separation",
+    "split": "train",
+    "status": "verified",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/0baaf88e2a5b506a4a16b2def50e4d2fbba9e52ed57affcc513cb454c9004545/Candidate.lean",
+        "sha256": "0baaf88e2a5b506a4a16b2def50e4d2fbba9e52ed57affcc513cb454c9004545",
+        "status": "verified",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "p-equals-bqp",
+    "family": "uniform-decision-classes",
+    "split": "target",
+    "status": "rejected",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/c851cf10a4993dabef6909a561fb677734904c2b3065e04b71804df0cd547529/Candidate.lean",
+        "sha256": "c851cf10a4993dabef6909a561fb677734904c2b3065e04b71804df0cd547529",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/ddf685734821bc1cd8b994bcb181cbc7618e67fbf8f1f8d0df309532b5975bb5/Candidate.lean",
+        "sha256": "ddf685734821bc1cd8b994bcb181cbc7618e67fbf8f1f8d0df309532b5975bb5",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/40ea4e748d22c97a570dac63722d76d5a24ba3f68440b66e91d01d9d1e64df24/Candidate.lean",
+        "sha256": "40ea4e748d22c97a570dac63722d76d5a24ba3f68440b66e91d01d9d1e64df24",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/5291a251a0e0c3ac406743fd29c77192ee23b5c583bc43cf0e421bee6dac8623/Candidate.lean",
+        "sha256": "5291a251a0e0c3ac406743fd29c77192ee23b5c583bc43cf0e421bee6dac8623",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/9a3d92659489d645b17e574b0ab87626ffe7a1ebb4232cccd3fb1ea1691fc585/Candidate.lean",
+        "sha256": "9a3d92659489d645b17e574b0ab87626ffe7a1ebb4232cccd3fb1ea1691fc585",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/714d99740977e49fc03d7d274117dfc12c02cd7d88b7893e645f83c629b7328d/Candidate.lean",
+        "sha256": "714d99740977e49fc03d7d274117dfc12c02cd7d88b7893e645f83c629b7328d",
+        "status": "rejected",
+        "axioms": []
+      }
+    ]
+  },
+  {
+    "id": "perturbed-high-decision",
+    "family": "noisy-classification",
+    "split": "heldout",
+    "status": "rejected",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/ac7d8486ee38fcf9473bc092fe5a17107f9920cf6b3f0ebb6941eacd76387453/Candidate.lean",
+        "sha256": "ac7d8486ee38fcf9473bc092fe5a17107f9920cf6b3f0ebb6941eacd76387453",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/bceaebf5951b8b3904771c3cdb45ceecfe5769e02bcd51da93a508876d97e01e/Candidate.lean",
+        "sha256": "bceaebf5951b8b3904771c3cdb45ceecfe5769e02bcd51da93a508876d97e01e",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/747531406b1f9534184947210554cb7d2060b5fa68d69fc2f51308ea97307d4d/Candidate.lean",
+        "sha256": "747531406b1f9534184947210554cb7d2060b5fa68d69fc2f51308ea97307d4d",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/a522bb585f02c15295e4961449f526242e5bc37dbe43cd4fa34bd466b45060b1/Candidate.lean",
+        "sha256": "a522bb585f02c15295e4961449f526242e5bc37dbe43cd4fa34bd466b45060b1",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/0d565d2885cb02ea5a893be8caef9b4ac3e85412566733909fb9b5e8328c8b4c/Candidate.lean",
+        "sha256": "0d565d2885cb02ea5a893be8caef9b4ac3e85412566733909fb9b5e8328c8b4c",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/3f0a8153e279b115ffb763ecb142dabd54a3d46d747a3e6da63483fbb42df3ca/Candidate.lean",
+        "sha256": "3f0a8153e279b115ffb763ecb142dabd54a3d46d747a3e6da63483fbb42df3ca",
+        "status": "rejected",
+        "axioms": []
+      }
+    ]
+  },
+  {
+    "id": "perturbed-low-decision",
+    "family": "noisy-classification",
+    "split": "heldout",
+    "status": "rejected",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/2dd9ce4bdea8e8a4bf2bfc959a4138783474ca3b12d8e33718e5d376e00b5673/Candidate.lean",
+        "sha256": "2dd9ce4bdea8e8a4bf2bfc959a4138783474ca3b12d8e33718e5d376e00b5673",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/b86be8639a39224264354e7e3e652c9f6cbfc18bb71b30e22f7e347312daa01e/Candidate.lean",
+        "sha256": "b86be8639a39224264354e7e3e652c9f6cbfc18bb71b30e22f7e347312daa01e",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/f70f32c33b32c570fc5d53c650cbf55fa7451f66104dafe232c75aece155acbc/Candidate.lean",
+        "sha256": "f70f32c33b32c570fc5d53c650cbf55fa7451f66104dafe232c75aece155acbc",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/a417ff5247a85b01a5cd2f7c8295229274eef2e5e847e0eb00900587c6b6ce5e/Candidate.lean",
+        "sha256": "a417ff5247a85b01a5cd2f7c8295229274eef2e5e847e0eb00900587c6b6ce5e",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/18dcbbe904c318a4cf15f9e3b2c3d00d09ab6064df331f332ca441bf3f486187/Candidate.lean",
+        "sha256": "18dcbbe904c318a4cf15f9e3b2c3d00d09ab6064df331f332ca441bf3f486187",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/9e3170e0fbbfc0ccfbe11567dba4fd5a837ba469cd081f885ab14cc0e25bfea7/Candidate.lean",
+        "sha256": "9e3170e0fbbfc0ccfbe11567dba4fd5a837ba469cd081f885ab14cc0e25bfea7",
+        "status": "rejected",
+        "axioms": []
+      }
+    ]
+  },
+  {
+    "id": "propagated-reading",
+    "family": "serial-error-propagation",
+    "split": "heldout",
+    "status": "verified",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/31e7bdf33ffe53a023ea8cb8433410605b5e6bb5f50d4a4d1697ade15bd6caac/Candidate.lean",
+        "sha256": "31e7bdf33ffe53a023ea8cb8433410605b5e6bb5f50d4a4d1697ade15bd6caac",
+        "status": "verified",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shrinking-radius",
+    "family": "precision-monotonicity",
+    "split": "train",
+    "status": "verified",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/1217afafb1c0042bbaa9b28f68e37349f1a247cca8bb59100d4e99a398b90780/Candidate.lean",
+        "sha256": "1217afafb1c0042bbaa9b28f68e37349f1a247cca8bb59100d4e99a398b90780",
+        "status": "verified",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "threshold-decider",
+    "family": "uniform-decision-classes",
+    "split": "target",
+    "status": "rejected",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/151948dccb3d4e3a5b5ea737cff703bbffebd262ca42832b0a32a4d029b08dc2/Candidate.lean",
+        "sha256": "151948dccb3d4e3a5b5ea737cff703bbffebd262ca42832b0a32a4d029b08dc2",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/8efea5966d150eb713eb0e59afaa7d1e192de38169b4ac2fffedc220ed514965/Candidate.lean",
+        "sha256": "8efea5966d150eb713eb0e59afaa7d1e192de38169b4ac2fffedc220ed514965",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/bd86f357403cbebde5250ec3c322650e0f630ed0c9688355f052a25d89d5ce49/Candidate.lean",
+        "sha256": "bd86f357403cbebde5250ec3c322650e0f630ed0c9688355f052a25d89d5ce49",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/8d1662b3852ce7dcf101dab6be52bf76f1f42c2c306d7bd0b1b267bd07cd7c1b/Candidate.lean",
+        "sha256": "8d1662b3852ce7dcf101dab6be52bf76f1f42c2c306d7bd0b1b267bd07cd7c1b",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/96cf5636d30c6671c194209c0be38b2184d8e2919db552c101ee29c788745ba3/Candidate.lean",
+        "sha256": "96cf5636d30c6671c194209c0be38b2184d8e2919db552c101ee29c788745ba3",
+        "status": "rejected",
+        "axioms": []
+      },
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/704f5809b6215d553517638e9c2ad7dd5763395f8f0eaaf82ea4229cab0e9cc1/Candidate.lean",
+        "sha256": "704f5809b6215d553517638e9c2ad7dd5763395f8f0eaaf82ea4229cab0e9cc1",
+        "status": "rejected",
+        "axioms": []
+      }
+    ]
+  },
+  {
+    "id": "upper-third-strict-half",
+    "family": "exact-third-separation",
+    "split": "train",
+    "status": "verified",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/438fd950977edb6f6890d42463de19f0c76549ce650c7b5dafd9898f3b82bdef/Candidate.lean",
+        "sha256": "438fd950977edb6f6890d42463de19f0c76549ce650c7b5dafd9898f3b82bdef",
+        "status": "verified",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "zero-error-recovers-count",
+    "family": "instrument-calibration",
+    "split": "train",
+    "status": "verified",
+    "attempts": [
+      {
+        "source": "verification/trainer-candidates/full-round-12-threshold-decider/567810b8e9a43fba84d3f60d343f4de0c0a44ddc56bbb3f7bcb724f8acf2ea4b/Candidate.lean",
+        "sha256": "567810b8e9a43fba84d3f60d343f4de0c0a44ddc56bbb3f7bcb724f8acf2ea4b",
+        "status": "verified",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      }
+    ]
+  }
+]
