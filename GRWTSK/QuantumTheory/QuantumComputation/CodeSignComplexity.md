@@ -1,0 +1,47 @@
+# What a sign decision for a doubly even code would decide
+
+Authors — grwtsk contributors
+
+Given a full-row-rank binary generator matrix $G$, let $C$ be its row space, $M_8(C)$ the number of codewords of weight divisible by eight, and $S(C)=2M_8(C)-|C|$. Require every codeword to have weight divisible by four. The total sign language accepts exactly when these syntax and code requirements hold and $S(C)>0$. Zero ties are no instances. One can require column weight at most three and row weight at most 60 without changing the PP-completeness result below.
+
+Three scales give different mathematical questions. The raw strict sign language is PP-complete. Inverse-polynomial bias $|S(C)|/|C|$ suffices for a deterministic polynomial-time sign decision on its promise. For an input-generated power-of-two denominator $2^k$, total families satisfying $1/3\le |S(C)|/2^k\le1$ characterize AWPP. A bounded-error *quantum circuit* gives a particular such normalized family. The normalizer and the computational source both matter. [Reduction from universal circuits](DoublyEvenEcho.md) · [Fenner's AWPP characterization](https://eccc.weizmann.ac.il/report/2002/036/download/) · [Fortnow and Rogers on BQP and AWPP](https://arxiv.org/abs/cs/9811023)
+
+## The boundary between column weights two and three
+
+Row weights divisible by four and even pairwise row intersections characterize double evenness, by the formula for the weight of an XOR. Test these conditions and rank by ordinary matrix operations. On valid input, a uniform random message gives a uniform codeword. Accepting when its weight is divisible by eight has acceptance probability greater than one half exactly on the sign language. This proves membership in PP.
+
+For membership coordinates $y_i$, row weights $w_i$, pair intersection sizes $m_{ij}$ and triple intersections $m_{ijk}$, expansion of XOR as an integer multilinear polynomial gives
+$$
+ \mathrm{wt}(yG)/4\equiv
+ \sum_i (w_i/4)y_i-\sum_{i<j}(m_{ij}/2)y_i y_j+
+ \sum_{i<j<k}m_{ijk} y_i y_j y_k\pmod 2 .
+$$
+Higher terms in the weight are multiples of eight. Thus the sign exponent is always Boolean cubic. At column weight at most two all triple intersections vanish, and binary quadratic elimination computes the **exact** signed count in polynomial time. The same algorithm works when all triple intersections are even, regardless of column weights. A pivot $uv+uA+vB+D$ contributes twice the sum for $D+AB$, and the terminal affine sum is zero or an explicitly signed power of two. [Explicit quadratic gap computation](NormalizedCubicGap.md#finding-a-basis-and-a-hitting-set)
+
+For PP-hardness take a Boolean circuit $B(x)$ with $m$ random input bits. Let $G_B=\#\{B=1\}-\#\{B=0\}$. Use AND, XOR, NOT and COPY gates and bound fanout by two with copy gates. Introduce a variable for each gate's output and one fresh multiplier $\lambda_j$ per gate. Write its defining equation as $q_j=0$, for example $z+ab=0$ for AND. If $o$ is the output bit, the signed sum over messages for the phase $o+\sum_j\lambda_j q_j$ is $-2^gG_B$, where $g$ counts gates. Summing the two values of each multiplier eliminates invalid histories and contributes two on a valid one. Each input has exactly one valid history.
+
+For a single phase variable $a$ use four copies of the corresponding unit column. For $ab$ use two copies each of $a,b$ and six of $a+b$. For $abc$ use one each of $a,b,c,a+b+c$ and seven each of $a+b,a+c,b+c$. These blocks yield weight $4a,4ab,4abc$ modulo eight. The last assertion follows from the integer polarization identity $4abc=a+b+c-(a\oplus b)-(a\oplus c)-(b\oplus c)+(a\oplus b\oplus c)$. Concatenation adds phase terms. Append the independent six-column code on two new message bits with signed sum $-2$. Lastly append eight private unit columns for every bit to ensure full row rank without changing any residue. The resulting code has
+$$
+ S(C)=2^{g+1}G_B .
+$$
+Each column meets at most three rows. Each wire contributes to its own output equation, at most two uses and possibly the output sign. Its row acquires at most eight ones for the defining term, at most sixteen per use, four for the terminal bit, and eight private ones. A repeated operand occupies two uses. Each multiplier occurs only in its gate equation and fits the same bound. Sixty is a conservative uniform row bound. Hence this is a deterministic polynomial-time many-one reduction preserving the strict sign, even on ties. This is a hardness result for a Boolean language on explicitly written matrices. [Local checks and majority reduction](../../../verification/sparse_code_majority.py) · [Montanaro, bounded-occurrence cubic gap](https://arxiv.org/pdf/1607.08473#page=8)
+
+## Normalization without a quantum circuit
+
+Precisely, a total language is in AWPP if and only if one deterministic polynomial-time map outputs, on every $x$, a valid sparse matrix of the preceding kind and a nonnegative polynomially bounded integer $k(x)$ such that
+$$
+ 1/3\le |S(C_x)|/2^{k(x)}\le1,\qquad x\in L\ \Longleftrightarrow\ S(C_x)>0 .
+$$
+For the forward implication take Fenner's $F\in\mathrm{GapP}$ and $p=p(|x|)$ with $F/2^p$ in $[2/3,1]$ on yes inputs and $[0,1/3]$ on no inputs. The centered gap $H=2F-2^p$ is a GapP function. Write it as a difference of two #P counts on a common fixed-length witness space, using zero padding checked by the predicates. A selector choosing the first predicate or the negation of the second yields a Boolean circuit of accepting-minus-rejecting gap $2H$. The sparse construction multiplies that by $2^{g+1}$. Set $k=p+g+2$.
+
+Conversely $S(C_x)$ is a GapP function of $x$. The ratio $(2^{k(x)}+S(C_x))/2^{k(x)+1}$ has precisely Fenner's intervals. To use a length-dependent denominator, take a polynomial $b(|x|)\ge k(x)+1$ and multiply the numerator by $2^{b(|x|)-k(x)-1}$, an efficiently computable integer of polynomial bit length. GapP is closed under this multiplication. All promises here are properties of the fixed input generator on every string. No test of the validity of its numerical gap is assumed.
+
+For the actual real circuit echo the number of Hadamards is even, since both halves have the same Hadamards. The exponent $K$ in the code reduction is therefore even, also after absorbing a sign. Use the observable with orientation $2p-1$, where $p$ is the circuit's output-one probability. Its absolute value lies between $1/3$ and one when the circuit decides with error at most $1/3$. Standard real-gate compilation after amplification preserves a constant margin greater than $1/3$. Thus the encoded sign decides that language with $k=K/2$. Proving P=BQP by this route requires a polynomial-time deterministic sign computation for each total BQP family on its own generated inputs. The deciding machine can take the original string $x$ together with the generated code and may depend on the fixed circuit family. An algorithm for *all* such normalized matrix families would give P=AWPP. An algorithm for the raw sign on all sparse matrices would give P=PP. None of these class equalities follows from the reductions. [Total-language quantifiers and gate model](TotalLanguageEchoSigns.md) · [Echo construction](DoublyEvenEcho.md)
+
+## Which signs can already be computed classically?
+
+Viola's generator for Boolean cubics gives a deterministic additive estimate of $S(C)/|C|$ to error $\epsilon$ in time polynomial in the matrix size and $1/\epsilon$. Enumerate its logarithmic-length seeds at fixed degree and evaluate the weight of each sampled message's codeword. Consequently an inverse-polynomial lower bound on $|S(C)|/|C|$ suffices for a deterministic sign. In a quantum echo with amplitude $2^{-K/2}S(C)$ the conversion factor from ordinary bias to amplitude is $2^{d-K/2}$ for $d=\dim C$. If this known factor is polynomially bounded, the sign is already classically decidable on bounded-error inputs. An exponentially small ordinary bias can survive as constant amplitude when the factor is exponential. [Viola, Theorem 2](https://www.khoury.northeastern.edu/home/viola/papers/d.pdf#page=3) · [Pinned finite-field generator and bit complexity](TotalLanguageEchoSigns.md#a-searchable-sufficient-condition)
+
+The same distinction applies to the complex coset. The low three binary digits of the Hamming weight of an affine binary word are, modulo two, its elementary symmetric polynomials of degrees one, two and four, by the binary binomial-coefficient identity. Every parity of those three digits is therefore a degree-at-most-four polynomial in the message. Estimating all eight parity means deterministically using Viola's fixed-degree theorem and inverting the three-bit Walsh transform approximates the normalized average of $\exp(i\pi\,\mathrm{wt}/4)$ in time polynomial in the matrix size and the inverse error.
+
+The proofs of the complexity classifications above are analytical. The sparse fixture checks local weights, full rank, the bounded row and column weights, and signed sums against direct enumeration for eight small codes. It also checks every two-bit truth table after an optional strict-gap padding: one extra binary selector chooses four copies of the original gap or an otherwise balanced branch with one accepting outcome changed to rejecting. Using two more bits gives padded gap $4G_B-2$, so all six ties become strictly negative. Padding is unnecessary for the PP reduction or the AWPP characterization. [Verification fixture](../../../verification/sparse_code_majority.py)

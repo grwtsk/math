@@ -1,0 +1,57 @@
+# Universal quantum amplitudes as counts in doubly even codes
+
+Authors — grwtsk contributors
+
+Let $M_8(C)$ count the words of a binary linear code $C$ whose Hamming weight is a multiple of eight, including the zero word. Write $S(C)=2M_8(C)-|C|$. For a **doubly even** code every weight is divisible by four, so $S(C)$ is the sum of the signs $(-1)^{\mathrm{wt}(c)/4}$.
+
+**Theorem.** Given a real Clifford circuit with $t$ additional CCZ gates, a basis input and a basis output, one can compute in deterministic polynomial time either an empty-support certificate of zero amplitude or a binary generator matrix, an integer $K\ge0$ and a sign $\eta$ such that the exact amplitude is
+$$
+\eta\,2^{-K/2}S(C).
+$$
+The code is doubly even and has length at most $16t+4$, independent of the number of Clifford gates and the circuit width. Six more columns can absorb $\eta$ to give a positive scale. Zero amplitude through cancellation is allowed. The gate basis $H,X,Z,\mathrm{CNOT},\mathrm{CZ},\mathrm{CCZ}$ is sufficient, and Toffoli is $H\,\mathrm{CCZ}\,H$ on its target. [Polynomial-time compiler](../../../verification/compile_echo_code.py) · [Real-gate universality and decision margins](NormalizedCubicGap.md)
+
+This gives a test of the **sign of a single code count** for every total BQP family, using the circuit for $U^\dagger ZU$. Signs of arbitrary doubly even code counts characterize PP. If a power-of-two normalization giving a constant gap is merely supplied and guaranteed on all inputs, the corresponding families characterize AWPP. The quantum circuit that realizes the normalization is a substantive restriction. [Complexity of the code sign](CodeSignComplexity.md)
+
+## Removing Clifford gates from the code length
+
+Replace each CCZ by three CNOTs copying its input bits to fresh zero record qubits. Start the data in the specified basis input. Let $b(v)$ be the amplitude of the chosen basis output and the $3t$-bit record $v$ in this Clifford circuit. Summing paths grouped by their records gives the original amplitude exactly.
+$$
+\sum_v b(v)(-1)^{\sum_{j<t}v_{3j}v_{3j+1}v_{3j+2}} .
+$$
+There is no extra normalization from measurement here. Each original path contributes once. A nonempty output slice of a real stabilizer state has distinct records $v=v_0+B y$ for $y\in\mathbb F_2^d$, with $d\le3t$ and $B$ injective. On the slice $b(v)=2^{-K/2}(-1)^{q(y)}$ for a quadratic Boolean polynomial $q$ including its constant. This is the computational-basis stabilizer normal form. [Dehaene and De Moor, Theorem 5](https://arxiv.org/pdf/quant-ph/0304125#page=7)
+
+For the signed scalar and its global phase, the compiler computes that slice directly. Represent the live basis bits as affine forms in one binary path variable per Hadamard. A Hadamard changing bit $a$ to free bit $b$ adds $ab$ to the sign exponent and contributes $2^{-1/2}$. Clifford diagonal gates add linear or quadratic forms. Introduce the $3t$ record bits as named variables, constrain them to their live affine forms and impose the chosen data output. Eliminate the linear equations with internal path variables first. On contradiction the slice is empty. The remaining independent variables consist of free record coordinates and internal variables.
+
+Whenever the quadratic Clifford phase contains two internal variables $u,v$ with term $uv$, write it as $uv+uA+vB+D$. Summation over $u,v$ yields $2(-1)^{D+AB}$ for each setting of the other variables. Once there are no internal pairs, summing each remaining internal variable imposes one affine constraint on the record and contributes a factor two when it holds. Eliminate these constraints as well. If there were $h$ Hadamards, $p$ pair eliminations and $s$ final singleton eliminations, $K=h-2p-2s$. The surviving record map is injective because its parameters are free record bits. On a nonempty slice $K\ge d$ follows also from state normalization. Gaussian elimination and arithmetic on polynomials of degree at most two use polynomial bit time. The three-bit CCZ factors are applied after this calculation.
+
+## From the remaining phases to ordinary Hamming weights
+
+Each gate contributes the product of three affine record forms. For their linear parts $a,b,c$ emit seven columns, one for each nonempty subset sum. At every assignment their total weight is four if $(a,b,c)\ne0$ and zero otherwise. Consequently their sign exponent is $a\lor b\lor c$, whose Boolean cubic term is $abc$. Replacing the original product by the seven columns leaves only terms of degree at most two, even for coincident or zero forms. Accumulate all such terms and the Clifford phase into one quadratic on $d$ bits. This local construction uses the standard simplex-code representation of Boolean functions. The same seven linear factors are identified in AlphaTensor-Quantum's Toffoli gadget. Here the full signed weight is retained, including lower-degree corrections. [Vojtěchovský, §3](https://cs.du.edu/~petr/data/papers/combinatorial_polarization_code_loops_and_codes_of_high_level.pdf#page=7) · [Google DeepMind, pinned seven-factor test](https://github.com/google-deepmind/alphatensor_quantum/blob/3def81a2a42666416a4a8041eea6e1bc98bc8e9f/src/factors.py#L121-L135)
+
+An alternating binary polar form of rank $2r$ has a symplectic basis, so the remaining phase is a sum of $r\le\lfloor d/2\rfloor$ products of linear forms, one linear form and a constant. A constructive pivot on $uv+uA+vB+D$ uses the product $(u+B)(v+A)$ and the residual $D+AB$. The residual quadratic part avoids both pivot variables. For each pair $a,b$ emit two copies each of $a,b,a+b$. The resulting weight is $4(a\lor b)$, differing in sign exponent from $ab$ by $a+b$. Four copies of one final linear form implement the accumulated linear correction. The constant gives $\eta$.
+
+The resulting length is at most $7t+6\lfloor d/2\rfloor+4\le16t+4$. The single-coordinate columns from the seven-column blocks include every linear record coordinate, so the generator has rank $d$. In a more general phase presentation with rank $r'<d$, the sum over parameters is $2^{d-r'}$ times the sum over distinct codewords. For an external negative sign, append the independent two-dimensional code with columns $a,a,b,b,a+b,a+b$. Its three nonzero words have weight four, hence its signed sum is $-2$. Increasing $K$ by two preserves the amplitude and removes the external sign.
+
+## Exact simulation with a budget on non-Clifford gates
+
+The complex Clifford+$T$ case gives one **ordinary coset weight enumerator** evaluated at $\omega=e^{i\pi/4}$. Copy the active bit into one record for each $T$ or $T^\dagger$. Use the full complex stabilizer normal form on the resulting affine slice of dimension $d\le t$. Its phase is a known global eighth root times $i^{\ell(y)}(-1)^{q(y)}$, with $\ell$ a binary linear form and $q$ quadratic. To see why one form suffices, the low bit of a sum of linear phase coefficients modulo four is a parity, and its carry into the high bit is quadratic. A stabilizer global phase can be tracked during simulation or obtained from one nonzero reference amplitude by evaluating its quadratic path sum. Each record bit supplies an affine code coordinate. Replace a negative $T$ exponent $-v$ by $1-v$ and a global factor $\omega^{-1}$. Two copies of $\ell$ implement the $i$ phase. The six-column quadratic blocks and four-column linear correction above implement the remaining sign. With $B$ the resulting affine binary code, the amplitude is
+$$
+\omega^j2^{-K/2}\sum_{c\in B}\omega^{\mathrm{wt}(c)},\qquad |\text{coordinates of }B|\le t+2+6\lfloor d/2\rfloor+4\le4t+6 .
+$$
+The original affine record coordinates, complemented or unchanged, retain injectivity. Knill and Laflamme derived quantum decision problems based on *quadratically signed* weight enumerators. The present scalar evaluation absorbs the quadratic phase into the ordinary weight and bounds the length by the non-Clifford count. [Dehaene and De Moor](https://arxiv.org/pdf/quant-ph/0304125) · [Knill and Laflamme](https://arxiv.org/abs/quant-ph/9909094)
+
+The following deterministic polynomial-space algorithms therefore exist together, with a bound $2^{o(t)}\operatorname{poly}(\text{input length})$ when the parameter is a gate count and $2^{o(N)}\operatorname{poly}(\text{input length})$ when it is a code length.
+
+- Exact basis amplitudes of real Clifford+CCZ circuits, parameterized by the CCZ count, or of Clifford+$T$ circuits, parameterized by the $T,T^\dagger$ count.
+- Exact counts of weight divisible by eight for doubly even linear codes.
+- The entire weight distribution of arbitrary binary affine codes of length $N$ supplied by possibly dense matrices.
+
+For the reverse implications put the $d$ basis selectors of a code or coset into uniform superposition and compute its $N$ output bits with CNOTs and fixed flips, retaining the selectors. To test weight $j$ exactly, reversibly add the bits in a balanced tree, set a phase $-1$ on equality, and uncompute. At level $i$ there are $O(\lceil N/2^i\rceil)$ additions on $O(i)$ bits, giving $O(N)$ Toffolis across all levels including uncomputation. The return amplitude is $1-2A_j/2^d$, where $A_j$ counts codewords of weight $j$. Query the $N+1$ weights sequentially. For the mod-eight count alone a constant-width counter suffices. A real Toffoli uses one CCZ between two Hadamards, and a CCZ has an exact constant-$T$ synthesis by the seven signed parities. Hence both directions preserve the parameter up to constant factors and require only polynomial extra space. These equivalences provide no subexponential algorithm by themselves. Known model-counting transfers for sparse circuits charge total gate count. Lu et al. separately state a subexponential equivalence for half-rate weight distributions and doubly even counts. [Meichanetzidis et al., §§2–3](https://arxiv.org/html/2611.41566v1#S2) · [Lu et al., preprint abstract](https://opencryptology.org/2026/3216)
+
+## Verification scope
+
+Lean proves the local weight identities, construction of a linear encoder for the elementary phase terms, double evenness and the signed count including kernel multiplicity. A separate theorem gives the normalized rational bias $2M_8(C)/|C|-1$. Twelve public declarations compiled on Lean 4.34.1 with warnings as errors and passed fresh transitive kernel replay. The audited dependencies used only `propext`, `Classical.choice` and `Quot.sound`. The compressed length bounds, circuit algorithms, complexity reductions and uniform bit costs here are analytical. Independent external review remains open. [Lean source](DoublyEvenEcho.lean)
+
+The symbolic real compiler matched 2,576 exact basis amplitudes from an independent simulator, and compiled a 96-wire circuit with one CCZ to a 13-column code recovering amplitude $3/4$. A separate record-state fixture compared all 64 output targets across seven circuits, including 20 empty slices, 17 cancellations and both signs of a half-amplitude echo. [Symbolic compiler and comparisons](../../../verification/compile_echo_code.py) · [Independent record-state check](../../../verification/doubly_even_echo.py)
+
+The complex fixture compared 60 basis transitions across six exact circuits, including 44 nonzero coset offsets, 36 slices with odd relative powers of $i$, and interference from both $T$ and $T^\dagger$. Every example satisfied the $4t+6$ length bound. [Exact cyclotomic comparisons](../../../verification/complex_code_evaluation.py)
