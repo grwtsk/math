@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "support": [
+    "GRWTSK/QuantumTheory/QuantumComputation/ThresholdEvidence.lean"
+  ],
+  "frontier": {
+    "module": "GRWTSK.QuantumTheory.QuantumComputation.ThresholdDeciders",
+    "declaration": "GRWTSK.QuantumComputation.UniformDecisionClasses.ThresholdDeciders"
+  },
+  "concepts": [
+    {
+      "id": "strict-half",
+      "word": "half",
+      "definition": "GRWTSK.QuantumComputation.ThresholdEvidence.AboveHalf (mark scale : Nat) := scale < 2 * mark",
+      "meaning": "Half divides the scale into two equal parts. When the scale is positive, the integer comparison tests whether mark/scale is strictly above one half.",
+      "example": "On a scale of 12, a reading of 7 is above half because 12 < 14.",
+      "outside": "A reading of 6 on the same scale gives equality and fails the strict comparison.",
+      "transfer": "Which inequality decides whether an exact density exceeds one half? Find the corresponding decision when the same fraction uses different units.",
+      "dictionary": "https://dictionary.cambridge.org/us/dictionary/learner-english/half",
+      "reference": "https://cs.uwaterloo.ca/~watrous/Papers/IntroductionQuantumCircuits.pdf"
+    },
+    {
+      "id": "count-error",
+      "word": "error",
+      "definition": "GRWTSK.QuantumComputation.ThresholdEvidence.WithinError (truth reading radius : Nat) := truth ≤ reading + radius ∧ reading ≤ truth + radius",
+      "meaning": "An error is the amount by which a reading misses its true value. These two bounds allow an overestimate or an underestimate of at most radius counts.",
+      "example": "A true count of 19 and a reading of 16 are within an error of 3.",
+      "outside": "A reading of 15 misses 19 by 4 and falls one count outside that tolerance.",
+      "transfer": "A comparison may use a measurement or a second estimate of that measurement. Identify the two inequalities that control the error in each direction.",
+      "dictionary": "https://dictionary.cambridge.org/us/dictionary/learner-english/error",
+      "reference": "https://mathworld.wolfram.com/AbsoluteError.html"
+    },
+    {
+      "id": "precision-margin",
+      "word": "margin",
+      "definition": "GRWTSK.QuantumComputation.ThresholdEvidence.SafeRadius (scale radius : Nat) := 6 * radius < scale",
+      "meaning": "A margin is room for an error. For probabilities at most one third or at least two thirds, the closest allowed probability to one half is one sixth away. The scaled radius must leave some of that room.",
+      "example": "On a scale of 60, radius 9 leaves one count between the worst high-side estimate and the middle.",
+      "outside": "Radius 10 on that scale lets the high endpoint 40 be reported as 30, exactly half. Equality fails the strict margin.",
+      "transfer": "What prevents a perturbation from crossing a decision boundary? Relate the spare room in a measurement to the spare room in a calculation.",
+      "dictionary": "https://dictionary.cambridge.org/us/dictionary/learner-english/margin",
+      "reference": "https://cs.uwaterloo.ca/~watrous/Papers/IntroductionQuantumCircuits.pdf"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "upper-third-strict-half",
+      "family": "exact-third-separation",
+      "split": "train",
+      "concepts": [
+        "strict-half"
+      ],
+      "imports": [
+        "GRWTSK.QuantumTheory.QuantumComputation.ThresholdEvidence"
+      ],
+      "statement": "theorem candidate (mark scale : Nat) (positive : 0 < scale) (high : 2 * scale ≤ 3 * mark) : GRWTSK.QuantumComputation.ThresholdEvidence.AboveHalf mark scale"
+    },
+    {
+      "id": "lower-third-below-half",
+      "family": "exact-third-separation",
+      "split": "train",
+      "concepts": [
+        "strict-half"
+      ],
+      "imports": [
+        "GRWTSK.QuantumTheory.QuantumComputation.ThresholdEvidence"
+      ],
+      "statement": "theorem candidate (mark scale : Nat) (low : 3 * mark ≤ scale) : ¬ GRWTSK.QuantumComputation.ThresholdEvidence.AboveHalf mark scale"
+    },
+    {
+      "id": "zero-error-recovers-count",
+      "family": "instrument-calibration",
+      "split": "train",
+      "concepts": [
+        "count-error"
+      ],
+      "imports": [
+        "GRWTSK.QuantumTheory.QuantumComputation.ThresholdEvidence"
+      ],
+      "statement": "theorem candidate (truth reading : Nat) (calibrated : GRWTSK.QuantumComputation.ThresholdEvidence.WithinError truth reading 0) : truth = reading"
+    },
+    {
+      "id": "shrinking-radius",
+      "family": "precision-monotonicity",
+      "split": "train",
+      "concepts": [
+        "precision-margin"
+      ],
+      "imports": [
+        "GRWTSK.QuantumTheory.QuantumComputation.ThresholdEvidence"
+      ],
+      "statement": "theorem candidate (scale coarse fine : Nat) (safe : GRWTSK.QuantumComputation.ThresholdEvidence.SafeRadius scale coarse) (smaller : fine ≤ coarse) : GRWTSK.QuantumComputation.ThresholdEvidence.SafeRadius scale fine"
+    },
+    {
+      "id": "perturbed-high-decision",
+      "family": "noisy-classification",
+      "split": "heldout",
+      "concepts": [
+        "strict-half",
+        "count-error",
+        "precision-margin"
+      ],
+      "imports": [
+        "GRWTSK.QuantumTheory.QuantumComputation.ThresholdEvidence"
+      ],
+      "statement": "theorem candidate (signal meter den drift : Nat) (high : 2 * den ≤ 3 * signal) (close : GRWTSK.QuantumComputation.ThresholdEvidence.WithinError signal meter drift) (room : GRWTSK.QuantumComputation.ThresholdEvidence.SafeRadius den drift) : GRWTSK.QuantumComputation.ThresholdEvidence.AboveHalf meter den"
+    },
+    {
+      "id": "perturbed-low-decision",
+      "family": "noisy-classification",
+      "split": "heldout",
+      "concepts": [
+        "strict-half",
+        "count-error",
+        "precision-margin"
+      ],
+      "imports": [
+        "GRWTSK.QuantumTheory.QuantumComputation.ThresholdEvidence"
+      ],
+      "statement": "theorem candidate (signal meter den drift : Nat) (low : 3 * signal ≤ den) (close : GRWTSK.QuantumComputation.ThresholdEvidence.WithinError signal meter drift) (room : GRWTSK.QuantumComputation.ThresholdEvidence.SafeRadius den drift) : ¬ GRWTSK.QuantumComputation.ThresholdEvidence.AboveHalf meter den"
+    },
+    {
+      "id": "double-resolution",
+      "family": "grid-rescaling",
+      "split": "heldout",
+      "concepts": [
+        "strict-half"
+      ],
+      "imports": [
+        "GRWTSK.QuantumTheory.QuantumComputation.ThresholdEvidence"
+      ],
+      "statement": "theorem candidate (ticks unit : Nat) : GRWTSK.QuantumComputation.ThresholdEvidence.AboveHalf (2 * ticks) (2 * unit) ↔ GRWTSK.QuantumComputation.ThresholdEvidence.AboveHalf ticks unit"
+    },
+    {
+      "id": "propagated-reading",
+      "family": "serial-error-propagation",
+      "split": "heldout",
+      "concepts": [
+        "count-error"
+      ],
+      "imports": [
+        "GRWTSK.QuantumTheory.QuantumComputation.ThresholdEvidence"
+      ],
+      "statement": "theorem candidate (truth first second e f : Nat) (one : GRWTSK.QuantumComputation.ThresholdEvidence.WithinError truth first e) (two : GRWTSK.QuantumComputation.ThresholdEvidence.WithinError first second f) : GRWTSK.QuantumComputation.ThresholdEvidence.WithinError truth second (e + f)"
+    }
+  ]
+}
