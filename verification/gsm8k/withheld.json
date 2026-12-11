@@ -1,0 +1,16 @@
+[
+  {
+    "family": "gsm8k-remainder-revenue",
+    "elementary": {
+      "id": "test/1",
+      "postfix": "16 3 4 + - 2 *"
+    }
+  },
+  {
+    "family": "gsm8k-add-fractional-quantity",
+    "elementary": {
+      "id": "test/2",
+      "postfix": "2 1 +"
+    }
+  }
+]
