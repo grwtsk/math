@@ -1,0 +1,5 @@
+[
+  {"family":"predicate congruence for a binary relation","statement":"theorem candidate (r : Nat → Nat → Prop) (x y z : Nat) (e : y = z) (h : r x y) : r x z"},
+  {"family":"excluded middle over decidable equality","statement":"theorem candidate (a b : Nat) : a = b ∨ ¬ a = b"},
+  {"family":"strict order under addition","statement":"theorem candidate (a b c : Int) (h : a < b) : a + c < b + c"}
+]
