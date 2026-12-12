@@ -1,0 +1,164 @@
+[
+  {
+    "id": "train/2",
+    "status": "unsolved",
+    "program": "12 50 / 60 *",
+    "last_check": "rejected"
+  },
+  {
+    "id": "train/4",
+    "status": "unsolved",
+    "program": "120 12 - 2 12 * / 2",
+    "last_check": "Expected one final value. The program left 2. Each binary operator combines two values into one."
+  },
+  {
+    "id": "train/9",
+    "status": "unsolved",
+    "program": "200 - 16 - (30 + 46 + 38 + 11 + 18)",
+    "last_check": "Token 2 (-) needs two preceding values. The stack holds 1. Write A B - for A - B."
+  },
+  {
+    "id": "train/15",
+    "status": "unsolved",
+    "program": "120, 8, /, 20, /, 60, /",
+    "last_check": "Token 1 (\"120,\") is invalid. Use whole numbers and postfix operators only. Omit parentheses."
+  },
+  {
+    "id": "train/19",
+    "status": "unsolved",
+    "program": "2 * 3",
+    "last_check": "Token 2 (*) needs two preceding values. The stack holds 1. Write A B * for A * B."
+  },
+  {
+    "id": "train/24",
+    "status": "unsolved",
+    "program": "75 - (5 7 * + 2 10 *) / 4",
+    "last_check": "Token 2 (-) needs two preceding values. The stack holds 1. Write A B - for A - B."
+  },
+  {
+    "id": "train/26",
+    "status": "unsolved",
+    "program": "175 - ( (100 * 2 / 5) + (75 * 1 / 3) )",
+    "last_check": "Token 2 (-) needs two preceding values. The stack holds 1. Write A B - for A - B."
+  },
+  {
+    "id": "train/27",
+    "status": "unsolved",
+    "program": "2 * 1000 / 5",
+    "last_check": "Token 2 (*) needs two preceding values. The stack holds 1. Write A B * for A * B."
+  },
+  {
+    "id": "train/28",
+    "status": "unsolved",
+    "program": "400 - (400 * 3 / 5)",
+    "last_check": "Token 2 (-) needs two preceding values. The stack holds 1. Write A B - for A - B."
+  },
+  {
+    "id": "train/30",
+    "status": "unsolved",
+    "program": "3000 * 3",
+    "last_check": "Token 2 (*) needs two preceding values. The stack holds 1. Write A B * for A * B."
+  },
+  {
+    "id": "train/34",
+    "status": "unsolved",
+    "program": "10 16 + 16 / 2 +",
+    "last_check": "rejected"
+  },
+  {
+    "id": "train/36",
+    "status": "verified",
+    "program": "60 60 * 100 /",
+    "last_check": "verified"
+  },
+  {
+    "id": "train/41",
+    "status": "unsolved",
+    "program": "10 * 40 + 2 * 38",
+    "last_check": "Token 2 (*) needs two preceding values. The stack holds 1. Write A B * for A * B."
+  },
+  {
+    "id": "train/43",
+    "status": "unsolved",
+    "program": "6 9 * 14 * + 4 12 * 9 * + / 12",
+    "last_check": "Token 6 (+) needs two preceding values. The stack holds 1. Write A B + for A + B."
+  },
+  {
+    "id": "train/44",
+    "status": "unsolved",
+    "program": "",
+    "last_check": "Expected one final value. The program left 0. Each binary operator combines two values into one."
+  },
+  {
+    "id": "train/45",
+    "status": "verified",
+    "program": "1000 30 * 100 /",
+    "last_check": "verified"
+  },
+  {
+    "id": "train/55",
+    "status": "unsolved",
+    "program": "28 / 7 - 28 - / 2",
+    "last_check": "Token 2 (/) needs two preceding values. The stack holds 1. Write A B / for A / B."
+  },
+  {
+    "id": "train/62",
+    "status": "unsolved",
+    "program": "1000 - ( (1000 / 5) + (2 * (1000 / 5)) + ( (1000 - (1000 / 5) - (2 * (1000 / 5))) / 2 ) )",
+    "last_check": "Token 2 (-) needs two preceding values. The stack holds 1. Write A B - for A - B."
+  },
+  {
+    "id": "train/67",
+    "status": "unsolved",
+    "program": "1000 20 / 100 * + 20 + 65 4 * -",
+    "last_check": "Token 6 (+) needs two preceding values. The stack holds 1. Write A B + for A + B."
+  },
+  {
+    "id": "train/75",
+    "status": "unsolved",
+    "program": "103 27 + 7 - 27",
+    "last_check": "Expected one final value. The program left 2. Each binary operator combines two values into one."
+  },
+  {
+    "id": "train/77",
+    "status": "unsolved",
+    "program": "237 60 + 2 * 60 +",
+    "last_check": "rejected"
+  },
+  {
+    "id": "train/82",
+    "status": "unsolved",
+    "program": "15 13 + 20 8 + 4 /",
+    "last_check": "Expected one final value. The program left 2. Each binary operator combines two values into one."
+  },
+  {
+    "id": "train/98",
+    "status": "unsolved",
+    "program": "12 8 + 4 + 5 + 6",
+    "last_check": "Expected one final value. The program left 2. Each binary operator combines two values into one."
+  },
+  {
+    "id": "train/99",
+    "status": "unsolved",
+    "program": "4 + (2 * 4) + ((4 * (2 * 4)) - 5) + 6",
+    "last_check": "Token 2 (+) needs two preceding values. The stack holds 1. Write A B + for A + B."
+  },
+  {
+    "id": "train/100",
+    "status": "unsolved",
+    "program": "3 2 -",
+    "last_check": "rejected"
+  },
+  {
+    "id": "train/101",
+    "status": "unsolved",
+    "program": "36 / 3, 36 / 4, +, -, 36",
+    "last_check": "Token 2 (/) needs two preceding values. The stack holds 1. Write A B / for A / B."
+  },
+  {
+    "id": "train/109",
+    "status": "unsolved",
+    "program": "4 150 * 122 700 * +",
+    "last_check": "rejected"
+  }
+]
